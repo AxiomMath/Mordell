@@ -40,11 +40,11 @@ closed subset of codimension one, the support of a prime divisor.
 
 ## Implementation notes
 
-A prime divisor is `Stacks.Divisors.PrimeDivisor`, an integral closed subscheme of codimension
+A prime divisor is `AlgebraicGeometry.PrimeDivisor`, an integral closed subscheme of codimension
 one recorded by its ideal sheaf (Stacks 0BE2). Since `Faltings.thetaDivisor` is a subset of the
 underlying space of `J`, the statement is that this subset is the support of such a subscheme;
 the subscheme is then unique, being the reduced induced structure on the closure of its generic
-point (`Stacks.Divisors.PrimeDivisor.genericPoint_injective`).
+point (`AlgebraicGeometry.PrimeDivisor.genericPoint_injective`).
 
 Sums of classes become sums of points of `J` because `ι` is additive (`Faltings.Jacobian.map_add`),
 and `dim J = g` is `Faltings.Jacobian.topologicalKrullDim_eq_genus`.
@@ -361,18 +361,18 @@ support of a prime divisor of `J`, i.e. of an integral closed subscheme of codim
 public theorem exists_primeDivisor_support_eq_thetaDivisor (X : CurveWithDegreeOneDivisor k)
     (A : Jacobian k X.f) (hg : 1 ≤ genus X.f) (j : Over.mk X.f ⟶ A.J)
     (hj : IsAbelJacobiMap X A j) :
-    ∃ Z : Stacks.Divisors.PrimeDivisor A.J.left, Z.support = thetaDivisor X A hg j hj := by
+    ∃ Z : AlgebraicGeometry.PrimeDivisor A.J.left, Z.support = thetaDivisor X A hg j hj := by
   have := A.isAbelianVariety
   obtain ⟨ξ, hξ⟩ := QuasiSober.sober (isIrreducible_W X A j _) (isClosed_W X A j (genus X.f - 1))
   have hξW : closure ({ξ} : Set A.J.left) = thetaDivisor X A hg j hj := hξ.def
   have hcoh : Order.coheight ξ = 1 := by
-    rw [← Stacks.Divisors.PrimeDivisor.codimension_closureSingleton]
+    rw [AlgebraicGeometry.coheight_eq_codimension_closureSingleton]
     refine codimension_eq_one_of_topologicalKrullDim_add_one
       (Jacobian.topologicalKrullDim_eq_genus X A) _ ?_
     rw [TopologicalSpace.IrreducibleCloseds.coe_closureSingleton, hξW]
     exact topologicalKrullDim_W_pred_add_one X A j hj hg
-  exact ⟨.ofCoheightOne ξ hcoh, by rw [Stacks.Divisors.PrimeDivisor.support_eq_closure,
-    Stacks.Divisors.PrimeDivisor.genericPoint_ofCoheightOne, hξW]⟩
+  exact ⟨.ofCoheightOne ξ hcoh, by rw [AlgebraicGeometry.PrimeDivisor.support_eq_closure,
+    AlgebraicGeometry.PrimeDivisor.genericPoint_ofCoheightOne, hξW]⟩
 
 /-- **The theta divisor is the support of a reduced effective Cartier divisor.** For a curve
 `X = (C, P)` with a divisor of degree one, of genus `g ≥ 1`, a Jacobian `A = (J, ι)` and the

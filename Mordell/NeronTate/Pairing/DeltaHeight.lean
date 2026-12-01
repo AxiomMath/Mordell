@@ -79,6 +79,24 @@ private lemma baseChange_schemePullbackClassHom_pullback_map {S T : Scheme.{u}} 
   rw [LinearMap.baseChange_tmul, AddMonoidHom.coe_toIntLinearMap,
     schemePullbackClassHom_comp_of_comm (pullback_map_left_fst φ g)]
 
+open Stacks.Picard in
+/-- The combination `g₁^* + g₂^* - g₃^*` of the pull-backs, along the base changes of
+`g₁ g₂ g₃ : A ⟶ B`, of the `ℚ`-class of a base-changed class is the base change of
+`g₁^* θ + g₂^* θ - g₃^* θ`. -/
+private lemma baseChange_schemePullbackClassHom_pullback_map_add_sub {S T : Scheme.{u}}
+    (φ : T ⟶ S) {A B : Over S} (g₁ g₂ g₃ : A ⟶ B) (θ : B.left.picardGroup) :
+    (schemePullbackClassHom ((Over.pullback φ).map g₁).left).toIntLinearMap.baseChange ℚ
+        ((1 : ℚ) ⊗ₜ schemePullbackClassHom (pullback.fst B.hom φ) θ) +
+      (schemePullbackClassHom ((Over.pullback φ).map g₂).left).toIntLinearMap.baseChange ℚ
+        ((1 : ℚ) ⊗ₜ schemePullbackClassHom (pullback.fst B.hom φ) θ) -
+      (schemePullbackClassHom ((Over.pullback φ).map g₃).left).toIntLinearMap.baseChange ℚ
+        ((1 : ℚ) ⊗ₜ schemePullbackClassHom (pullback.fst B.hom φ) θ) =
+      (1 : ℚ) ⊗ₜ schemePullbackClassHom (pullback.fst A.hom φ)
+        (schemePullbackClassHom g₁.left θ + schemePullbackClassHom g₂.left θ -
+          schemePullbackClassHom g₃.left θ) := by
+  simp only [baseChange_schemePullbackClassHom_pullback_map, ← TensorProduct.tmul_add,
+    ← TensorProduct.tmul_sub, ← map_add, ← map_sub]
+
 /-- The base change to `T` of a point `z` of `A` over `φ : T ⟶ S`, followed by the base change of
 `g : A ⟶ B`, is the base change of the point `z ≫ g`. -/
 private lemma pullback_lift_comp_pullback_map_left {S T : Scheme.{u}} {φ : T ⟶ S} {A B : Over S}
@@ -163,10 +181,9 @@ public theorem isNeronTateHeight_deltaClass_apply_eq_neg_neronPairing {k : Type 
   have hδ := ((hF.comp s₁).smul_add_smul (hF.comp s₂) 1 1).smul_add_smul (hF.comp s₁₂) 1 (-1)
   simp only [one_smul, neg_smul, ← sub_eq_add_neg, Rat.cast_one, one_mul, Rat.cast_neg,
     neg_one_mul] at hδ
-  rw [baseChange_schemePullbackClassHom_pullback_map,
-    baseChange_schemePullbackClassHom_pullback_map,
-    baseChange_schemePullbackClassHom_pullback_map, ← TensorProduct.tmul_add,
-    ← TensorProduct.tmul_sub, ← map_add, ← map_sub] at hδ
+  -- one rewrite of `hδ`, whose type is large: the seven-step `rw` chain costs over 250k heartbeats
+  rw [baseChange_schemePullbackClassHom_pullback_map_add_sub φK (fst A.J A.J) (snd A.J A.J)
+    μ[A.J] (Stacks.Divisors.picardClass D)] at hδ
   rw [hf.unique hδ]
   -- evaluate at `(x, y)`: the three points are `x`, `y` and `x + y` read on `J_K`
   have e : ∀ (s : A.J ⊗ A.J ⟶ A.J) (z : Additive (Over.mk φK ⟶ A.J)),

@@ -75,7 +75,7 @@ private lemma embeddingClass_eq_pullbackPicardClass {n : ℕ} (φ : ProjectiveEm
       (φ.hom ≫ projectiveSpaceOver.toIntegralAtUniverse n _)).obj
         (Stacks.AmpleProjectiveImmersion.twistingSheafAtUniverse.{u} n) ≅
           (Scheme.Modules.pullback g).obj L)) :
-    embeddingClass f (FreeAbelianGroup.of ⟨n, φ⟩) =
+    embeddingClass f (FreeAddCommGroup.of ⟨n, φ⟩) =
       Stacks.SheafOfModules.pullbackPicardClass g L hL := by
   rw [embeddingClass_apply_of]
   refine (Y.picardClass_eq_iff _ _ _ _).mpr ⟨?_⟩
@@ -311,7 +311,7 @@ private lemma exists_isHeightOfClass_eq_weilHeight [NumberField k]
     have hLi : Stacks.SheafOfModules.IsInvertible X.C.presheaf X.C.ringCatIsSheaf L :=
       (Stacks.InvertiblePullback.stacksIsInvertible_iff_algebraicGeometryIsInvertible _ _
         _).mpr ‹_›
-    have hcl : embeddingClass (pullback.snd X.f φK) (FreeAbelianGroup.of ⟨n, E⟩) =
+    have hcl : embeddingClass (pullback.snd X.f φK) (FreeAddCommGroup.of ⟨n, E⟩) =
         Stacks.Picard.schemePullbackClassHom (pullback.fst X.f φK) ((N : ℤ) • X.classP) := by
       rw [embeddingClass_eq_pullbackPicardClass E (pullback.fst X.f φK) L hLi
         ⟨eqToIso (by rw [hψ₂]) ≪≫

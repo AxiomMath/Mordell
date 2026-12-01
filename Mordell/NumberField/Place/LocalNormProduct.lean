@@ -34,7 +34,7 @@ The tensor product is not formed: a `k`-basis `b` of `K` identifies `k_v ⊗_k K
 `Fin [K : k] → k_v`, and the map to `∏_{w ∣ v} K_w` is `Fintype.linearCombination` of the images
 of `b`.
 
-For an infinite place the embedding `k_v → K_w` is Mathlib's `NumberField.LiesOver.completionMap`,
+For an infinite place the embedding `k_v → K_w` is Mathlib's `AbsoluteValue.Completion.map`,
 through the scoped instance `NumberField.LiesOver.instAlgebraCompletion`. For a finite place
 Mathlib has no map of adic completions. The statement therefore takes, for each `w ∣ v`, a ring
 homomorphism `φ w : k_v →+* K_w` that is continuous and extends `k → K → K_w`. Such a map exists,
@@ -185,7 +185,7 @@ private theorem span_eq_top_of_denseRange {F E X : Type*} [NontriviallyNormedFie
     (hsub : Set.range f ⊆ Submodule.span F B) : Submodule.span F B = ⊤ := by
   have : FiniteDimensional F (Submodule.span F B) := FiniteDimensional.span_of_finite F hB
   exact eq_top_iff.2 fun x _ =>
-    closure_minimal hsub (Submodule.span F B).closed_of_finiteDimensional (hf x)
+    closure_minimal hsub (Submodule.span F B).isClosed_of_finiteDimensional (hf x)
 
 /-- Let `K/k` be a finite extension, `F ⊇ k` a complete nontrivially normed field and
 `ψ i : K → L i` embeddings into Hausdorff topological `F`-algebras, compatible on `k`, such that
@@ -251,15 +251,20 @@ private theorem finprod_norm_infinitePlace (y : K) (v : InfinitePlace k) :
       ⟨fun w => if h : NumberFieldPlace.LiesOver (.inr w) (.inr v) then z ⟨w, h⟩ else 0, by
         ext w
         simp only [r]
-        rw [dif_pos w.2]⟩
+        rw [dite_eq_left w.property]⟩
     have hrc : Continuous r := continuous_pi fun w => continuous_apply w.1
-    exact (DenseRange.piMap
+    -- `AbsoluteValue.Completion.coe` is not exposed, so the composite below is no longer defeq to
+    -- `algebraMap K w.1.Completion`: `AbsoluteValue.Completion.algebraMap_def` relates them.
+    have h (y : K) (w : {w : InfinitePlace K // NumberFieldPlace.LiesOver (.inr w) (.inr v)}) :
+        algebraMap K w.val.Completion y = (r (algebraMap K _ y) w : w.val.Completion) :=
+      AbsoluteValue.Completion.algebraMap_def w.val.val y
+    exact funext₂ h ▸ (DenseRange.piMap
       (ι := {w : InfinitePlace K // NumberFieldPlace.LiesOver (.inr w) (.inr v)})
       (X := fun w => WithAbs w.1.1) (Y := fun w => w.1.Completion)
       (f := fun w x => (x : w.1.Completion))
-      fun w => InfinitePlace.Completion.denseRange_coe w.1).comp
+      fun w => AbsoluteValue.Completion.denseRange_coe w.val.val).comp
       (hr.denseRange.comp (InfinitePlace.denseRange_algebraMap_pi K) hrc)
-      (Continuous.piMap fun w => InfinitePlace.Completion.continuous_coe w.1)
+      (Continuous.piMap fun w => AbsoluteValue.Completion.continuous_coe w.val.val)
   · have h :=
       NumberFieldPlace.finsum_localDegree_eq_finrank (K := K) (Sum.inr v : NumberFieldPlace k)
     rw [← finsum_comp_equiv (NumberFieldPlace.infinitePlaceLiesOverEquiv v),
@@ -313,7 +318,7 @@ private theorem finprod_norm_finitePlace (y : K) (v : FinitePlace k)
         (HeightOneSpectrum.denseRange_algebraMap (K := k) (FinitePlace.maximalIdeal v)).equalizer
           hex.choose_spec.1 (hc w)
           (funext fun x => (hex.choose_spec.2 x).trans (hφ w x).symm)
-    simp only [NumberFieldPlace.localDegree, dif_pos hex]
+    simp only [NumberFieldPlace.localDegree, dite_eq_left hex]
     rw [huniq]
   have h := NumberFieldPlace.finsum_localDegree_eq_finrank (K := K) (Sum.inl v : NumberFieldPlace k)
   rw [← finsum_comp_equiv (NumberFieldPlace.finitePlaceLiesOverEquiv v),
@@ -328,7 +333,7 @@ of `K` lying over `v` of the local norms `N_{K_w/k_v}(y)` is the global norm `N_
 in `k_v`.
 
 For finite `v`, the embeddings `φ w : k_v → K_w` are given as the continuous ring homomorphisms
-extending `k → K → K_w`. For infinite `v` they are `NumberField.LiesOver.completionMap`. -/
+extending `k → K → K_w`. For infinite `v` they are `AbsoluteValue.Completion.map`. -/
 @[faltings "lem_ht_local_norm_product"]
 theorem finprod_norm_completion_eq_norm {k K : Type*} [Field k] [NumberField k] [Field K]
     [NumberField K] [Algebra k K] (y : K) :

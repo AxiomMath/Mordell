@@ -217,7 +217,7 @@ private lemma house_le_of_forall_norm_le {K : Type*} [Field K] [NumberField K] {
   lift r to NNReal using hr
   rw [house_eq_sup', NNReal.coe_le_coe, Finset.sup'_le_iff]
   intro σ _
-  rw [← NNReal.coe_le_coe, coe_nnnorm]
+  rw [← NNReal.coe_le_coe, coe_nnNorm]
   exact h σ
 
 /-- At an infinite place, the largest coordinate of a nonzero vector is positive. -/

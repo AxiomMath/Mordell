@@ -348,7 +348,7 @@ public theorem embeddingClass_segreVeronese_eq_vojtaClass {k : Type u} [Field k]
     (φ : haveI : Smooth X.f := SmoothOfRelativeDimension.smooth 1 X.f
       ProjectiveEmbedding X.f n)
     (hφ : haveI : Smooth X.f := SmoothOfRelativeDimension.smooth 1 X.f
-      embeddingClass X.f (FreeAbelianGroup.of ⟨n, φ⟩) =
+      embeddingClass X.f (FreeAddCommGroup.of ⟨n, φ⟩) =
         (N : ℤ) • X.P.sum fun x m =>
           haveI : IsCurve k X.f := Stacks.Chow.isCurve_of_smoothOfRelativeDimension_one X.f
           haveI := Stacks.Zeta.isEffectiveCartierDivisor_pointIdeal X.f x
@@ -379,7 +379,7 @@ public theorem embeddingClass_segreVeronese_eq_vojtaClass {k : Type u} [Field k]
     (ψ : ProjectiveEmbedding (pullback.fst X.f X.f ≫ X.f) r)
     (hψ : ψ.hom = pullback.map X.f X.f _ _ φ.hom φ.hom (𝟙 _) (by simp [φ.hom_over])
       (by simp [φ.hom_over]) ≫ v) :
-    embeddingClass (pullback.fst X.f X.f ≫ X.f) (FreeAbelianGroup.of ⟨r, ψ⟩) =
+    embeddingClass (pullback.fst X.f X.f ≫ X.f) (FreeAddCommGroup.of ⟨r, ψ⟩) =
       X.vojtaClass ((δ₁ : ℤ) * N) ((δ₂ : ℤ) * N) 0 := by
   have : Smooth X.f := SmoothOfRelativeDimension.smooth 1 X.f
   have hsv : ψ.hom ≫ projectiveSpaceOver.toIntegralAtUniverse r (Spec (.of k)) =
@@ -396,10 +396,10 @@ public theorem embeddingClass_segreVeronese_eq_vojtaClass {k : Type u} [Field k]
           (Stacks.AmpleProjectiveImmersion.twistingSheafAtUniverse.{u} n))
         (isInvertible_of_isInvertibleModule _) =
       Stacks.Picard.schemePullbackClassHom pr
-        (embeddingClass X.f (FreeAbelianGroup.of ⟨n, φ⟩)) := fun pr => by
-    simp only [embeddingClass, FreeAbelianGroup.lift_apply_of]
+        (embeddingClass X.f (FreeAddCommGroup.of ⟨n, φ⟩)) := fun pr => by
+    simp only [embeddingClass, FreeAddCommGroup.lift_apply_of]
     rw [schemePullbackClassHom_pullbackPicardClass, pullbackPicardClass_twistOver, Category.assoc]
-  simp only [embeddingClass, FreeAbelianGroup.lift_apply_of]
+  simp only [embeddingClass, FreeAddCommGroup.lift_apply_of]
   rw [pullbackPicardClass_twistOver, hsv, picardClass_pullback_segreVeroneseHom h₁ h₂, hpr, hpr,
     hφ, CurveWithDegreeOneDivisor.vojtaClass, zero_smul, add_zero, map_zsmul, map_zsmul,
     ← natCast_zsmul, ← natCast_zsmul, smul_smul, smul_smul]

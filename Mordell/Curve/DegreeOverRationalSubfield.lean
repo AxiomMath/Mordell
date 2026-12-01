@@ -44,8 +44,10 @@ open AlgebraicGeometry IntermediateField Polynomial CategoryTheory
 universe u
 
 /- Mathlib's `[IsSimpleAddGroup G] [IsNilpotent G] : AddCommGroup G` instance is tried first for
-`AddCommGroup X.functionField` and, through `IsVariety.toIsIntegral` with an unknown base field,
-enumerates every `Field` instance before failing: it is switched off in this file. -/
+`AddCommGroup C.functionField`; its failure sends instance search back through every
+`IsVariety ?k ?f` instance (from `IsVariety.toIsIntegral`) and every `Field ?k`, which times out.
+It is irrelevant here and switched off in this file, as in the Stacks project's
+`StacksFrontier.AlgebraicGeometry.Curves.ZetaFunction.PeriodicClosedPoints`. -/
 attribute [-instance] instAddCommGroupOfIsSimpleAddGroupOfIsNilpotent
 
 namespace Faltings.FunctionField
@@ -125,8 +127,7 @@ private lemma ord_algebraMap_stalk {X : Scheme.{u}} [IsIntegral X] [IsLocallyNoe
   have ha' : algebraMap (X.presheaf.stalk x) X.functionField a ≠ 0 := by
     simpa using ha
   have hnz : a ∈ nonZeroDivisors (X.presheaf.stalk x) := mem_nonZeroDivisors_of_ne_zero ha
-  rw [Scheme.ord_eq_iff hx ha', Stacks.BombieriStepanov.ordHom_eq_ordFrac hx,
-    Ring.ordFrac_eq_ord _ ha]
+  rw [Scheme.ord_eq_iff hx ha', Stacks.BombieriStepanov.ordHom_eq_ordFrac hx, Ring.ordFrac_eq_ord]
   exact Ring.ordMonoidWithZeroHom_eq_coe _ hnz (ENat.natCast_toNat (Ring.ord_ne_top hnz)).symm
 
 /-- A discrete valuation ring is integrally closed. Stated for an arbitrary ring so that the
@@ -577,7 +578,7 @@ private lemma exists_prime_of_ord_pos [Smooth f] [IsLocallyNoetherian C]
   have := IsCurve.isDiscreteValuationRing_stalk k f hxη
   set ι := algebraMap (C.presheaf.stalk x) C.functionField
   have hι : Function.Injective ι := IsFractionRing.injective _ _
-  obtain ⟨a, ha⟩ := Stacks.BombieriStepanov.exists_algebraMap_eq_of_ord_nonneg hcoh hx.le
+  obtain ⟨a, ha⟩ := (Scheme.exists_algebraMap_eq_iff_ord_nonneg ς).mpr hx.le
   have hς0 : ς ≠ 0 := by
     rintro rfl
     simp at hx

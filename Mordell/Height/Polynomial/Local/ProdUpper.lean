@@ -103,7 +103,7 @@ private lemma mvPolynomialAbv_inr_prod_le {K : Type*} [Field K] [NumberField K] 
   rw [← degrees_map_of_injective _ w.embedding.injective, card_degrees_eq_sum_degreeOf]
   simp only [mvPolynomialAbv_inr_eq w ht hx, hx, map_pow, map_ofNat, norm_pow,
     Complex.norm_ofNat]
-  rw [Real.finset_prod_rpow _ _ fun j _ => supNorm_nonneg _,
+  rw [Real.finsetProd_rpow _ _ fun j _ => supNorm_nonneg _,
     ← Real.mul_rpow (by positivity) (Finset.prod_nonneg fun j _ => supNorm_nonneg _)]
   exact Real.rpow_le_rpow (supNorm_nonneg _) hbound ht
 

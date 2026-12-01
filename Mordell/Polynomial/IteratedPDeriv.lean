@@ -39,7 +39,7 @@ lemma coeff_pderiv_pow (μ : Fin m) (k : ℕ) (P : MvPolynomial (Fin m) K) (J : 
   induction k generalizing P with
   | zero => simp
   | succ k ih =>
-    rw [pow_succ, Module.End.mul_apply, ih, Derivation.coeFn_coe, coeff_pderiv, add_assoc,
+    rw [pow_succ, mul_apply_eq_comp, ih, Derivation.coeFn_coe, coeff_pderiv, add_assoc,
       ← Finsupp.single_add]
     simp only [Finsupp.add_apply, Finsupp.single_eq_same]
     rw [show J μ + (k + 1) = (J μ + k) + 1 by omega, Nat.succ_descFactorial_succ]
@@ -57,7 +57,7 @@ lemma coeff_ofFn_prod {n : ℕ} (g : Fin n → Fin m) (hg : Function.Injective g
   induction n generalizing J with
   | zero => simp
   | succ n ih =>
-    rw [List.ofFn_succ, List.prod_cons, Module.End.mul_apply, coeff_pderiv_pow,
+    rw [List.ofFn_succ, List.prod_cons, mul_apply_eq_comp, coeff_pderiv_pow,
       ih (fun i => g i.succ) (hg.comp (Fin.succ_injective _)), Fin.sum_univ_succ,
       Fin.prod_univ_succ]
     have hJ (i : Fin n) : (J + Finsupp.single (g 0) (k 0)) (g i.succ) = J (g i.succ) := by

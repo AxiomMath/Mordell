@@ -283,9 +283,9 @@ theorem exists_mem_of_isMaximal_semilocalRing {K F : Type*} [Field K] [Field F]
   refine ⟨(algebraMap (localRingAtZero hz) (semilocalRing hz) ⟨z, hzR⟩).2, ?_⟩
   show algebraMap (localRingAtZero hz) (semilocalRing hz) ⟨z, hzR⟩ ∈ M
   -- `M ∩ R_z` is maximal since `S_z` is integral over `R_z`, so it is the maximal ideal `z R_z`
-  rw [← Ideal.mem_comap,
-    IsLocalRing.eq_maximalIdeal (show (M.comap (algebraMap (localRingAtZero hz)
-      (semilocalRing hz))).IsMaximal from Ideal.isMaximal_under_of_isIntegral_of_isMaximal M),
+  rw [← Ideal.mem_under,
+    IsLocalRing.eq_maximalIdeal
+      (Ideal.isMaximal_under_of_isIntegral_of_isMaximal (R := localRingAtZero hz) M),
     ← IsLocalRing.eq_maximalIdeal hmax]
   exact Ideal.subset_span rfl
 

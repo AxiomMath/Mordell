@@ -56,7 +56,7 @@ private lemma gaussNorm_one_eq_iSup (v : AbsoluteValue K ℝ) (p : K[X]) :
 coefficients is the Gauss norm with parameter `1`. -/
 private lemma iSup_support_eq_gaussNorm (v : AbsoluteValue K ℝ) {p : K[X]} (hp : p ≠ 0) :
     ⨆ j : p.support, v (p.coeff j) = p.gaussNorm v 1 := by
-  have : Nonempty p.support := ⟨⟨p.natDegree, natDegree_mem_support_of_nonzero hp⟩⟩
+  have : Nonempty p.support := ⟨⟨p.natDegree, natDegree_mem_support_of_ne_zero hp⟩⟩
   refine le_antisymm (ciSup_le fun j => by simpa using p.le_gaussNorm v zero_le_one j) ?_
   obtain ⟨i, hi⟩ := p.exists_eq_gaussNorm v 1
   rw [hi, one_pow, mul_one]
@@ -152,8 +152,8 @@ private lemma mulHeight_coeff_eq {p : K[X]} (hp : p ≠ 0) :
       (∏ w : InfinitePlace K, p.gaussNorm w.1 1 ^ w.mult) *
         ∏ᶠ v : FinitePlace K, p.gaussNorm v.1 1 := by
   have hne : (fun j : p.support => p.coeff j) ≠ 0 := fun h =>
-    (mem_support_iff.1 (natDegree_mem_support_of_nonzero hp))
-      (congrFun h ⟨_, natDegree_mem_support_of_nonzero hp⟩)
+    (mem_support_iff.1 (natDegree_mem_support_of_ne_zero hp))
+      (congrFun h ⟨_, natDegree_mem_support_of_ne_zero hp⟩)
   change mulHeight (fun j : p.support => p.coeff j) = _
   rw [NumberField.mulHeight_eq hne]
   congr 1
@@ -173,14 +173,14 @@ private lemma const_le_exp (r : ℕ) (hr : 1 ≤ r) :
     (2 : ℝ) ^ (r - 1) * √(r + 1) ≤ Real.exp r := by
   obtain ⟨s, rfl⟩ : ∃ s, r = s + 1 := ⟨r - 1, by omega⟩
   rw [Nat.add_sub_cancel, ← pow_le_pow_iff_left₀ (by positivity) (by positivity) two_ne_zero,
-    mul_pow, ← pow_mul, Real.sq_sqrt (by positivity), ← Real.exp_nat_mul]
+    mul_pow, ← pow_mul, Real.sq_sqrt (by positivity), ← Real.exp_natCast_mul]
   have h7 : (7 : ℝ) ≤ Real.exp 1 ^ 2 := by nlinarith [Real.exp_one_gt_d9]
   calc (2 : ℝ) ^ (s * 2) * ((s + 1 : ℕ) + 1) = 4 ^ s * (s + 2) := by
         rw [mul_comm s, pow_mul]; push_cast; ring
     _ ≤ 7 ^ (s + 1) := by exact_mod_cast four_pow_mul_le s
     _ ≤ (Real.exp 1 ^ 2) ^ (s + 1) := by gcongr
     _ = Real.exp (2 * (s + 1 : ℕ)) := by
-        rw [← pow_mul, ← Real.exp_nat_mul]; push_cast; ring_nf
+        rw [← pow_mul, ← Real.exp_natCast_mul]; push_cast; ring_nf
 
 /-- The multiplicative form of the one-variable Gelfond inequality for `P = (X - x)^i Q`:
 `H(x)^i H(Q) ≤ c^{[K:ℚ]} H(P)`, where `c` bounds the archimedean constants. -/
@@ -191,8 +191,8 @@ private lemma mulHeight₁_pow_mul_le {x : K} {i : ℕ} {Q : K[X]} (hQ : Q ≠ 0
   have hP : (X - C x) ^ i * Q ≠ 0 := mul_ne_zero (pow_ne_zero _ (X_sub_C_ne_zero x)) hQ
   have h1 : ![x ^ i, (1 : K)] ≠ 0 := fun h => one_ne_zero (congrFun h 1)
   have hq : (fun j : Q.support => Q.coeff j) ≠ 0 := fun h =>
-    (mem_support_iff.1 (natDegree_mem_support_of_nonzero hQ))
-      (congrFun h ⟨_, natDegree_mem_support_of_nonzero hQ⟩)
+    (mem_support_iff.1 (natDegree_mem_support_of_ne_zero hQ))
+      (congrFun h ⟨_, natDegree_mem_support_of_ne_zero hQ⟩)
   have hz : (fun a : Fin 2 × Q.support => ![x ^ i, (1 : K)] a.1 * Q.coeff a.2) ≠ 0 := by
     intro h
     obtain ⟨j, hj⟩ := Function.ne_iff.1 hq
@@ -222,7 +222,7 @@ private lemma mulHeight₁_pow_mul_le {x : K} {i : ℕ} {Q : K[X]} (hQ : Q ≠ 0
   have hd : ∑ w : InfinitePlace K, w.mult = Module.finrank ℚ K := by
     rw [← totalWeight_eq_sum_mult, totalWeight_eq_finrank]
   rw [← hd, ← Finset.prod_pow_eq_pow_sum, ← Finset.prod_mul_distrib]
-  refine Finset.prod_le_prod₀ (fun w _ => pow_nonneg (Real.iSup_nonneg fun _ => w.1.nonneg _) _)
+  refine Finset.prod_le_prod₀ (fun w _ => pow_nonneg (Real.iSup_nonneg fun _ => w.val.nonneg _) _)
     fun w _ => ?_
   refine ((congrArg (· ^ w.mult) (hpl w.1)).trans_le ?_)
   rw [← mul_pow]

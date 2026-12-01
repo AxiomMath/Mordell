@@ -188,7 +188,7 @@ private lemma pderiv_comp_mem (D : ℕ) {ν : ℕ}
       refine LinearMap.ext fun f => ?_
       simp only [LinearMap.comp_apply, hasseDeriv_eq_smul_pd, LinearMap.smul_apply,
         AlgHom.toLinearMap_apply, map_smul, Derivation.coeFn_coe, pderiv_kron, Finset.smul_sum,
-        LinearMap.sum_apply, ← pderiv_comp_pd, Module.End.mul_apply]
+        LinearMap.sum_apply, ← pderiv_comp_pd, mul_apply_eq_comp]
       refine Finset.sum_congr rfl fun k _ => ?_
       rw [smul_eq_C_mul, smul_eq_mul, mul_assoc]
     rw [this]
@@ -329,7 +329,7 @@ private lemma coeff_kron (m : ℕ) {p : MvPolynomial (Fin l) K}
   rw [Finset.sum_eq_single n]
   · simp
   · intro u hu hne
-    rw [if_neg]
+    rw [ite_eq_right]
     intro heq
     apply hne
     have hu' := (mem_restrictDegree _ p m).1 hp u hu
@@ -343,9 +343,9 @@ private lemma eq_zero_of_kron_eq_zero (m : ℕ) {p : MvPolynomial (Fin l) K}
     (hp : p ∈ restrictDegree (Fin l) K m) (h : kron (m + 1) p = 0) : p = 0 := by
   ext n
   by_cases hn : ∀ i, n i ≤ m
-  · simp only [← coeff_kron m hp n hn, h, AddMonoidAlgebra.coeff_zero, Finsupp.coe_zero,
-      Pi.zero_apply]
-  · simp only [AddMonoidAlgebra.coeff_zero, Finsupp.coe_zero, Pi.zero_apply]
+  · rw [← coeff_kron m hp n hn, h, AddMonoidAlgebra.coeff_zero, AddMonoidAlgebra.coeff_zero,
+      Finsupp.zero_apply, Finsupp.zero_apply]
+  · rw [AddMonoidAlgebra.coeff_zero, Finsupp.zero_apply]
     by_contra hne
     exact hn ((mem_restrictDegree _ p m).1 hp n (mem_support_iff.2 hne))
 

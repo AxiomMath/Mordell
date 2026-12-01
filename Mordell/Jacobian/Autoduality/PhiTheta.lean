@@ -74,6 +74,13 @@ universe u
 
 namespace Faltings
 
+/- The `AddCommGroup` instance of a scheme's Picard group needs `HasWeakSheafify` and
+`WEqualsLocallyBijective` on its site of opens; without these shortcuts, instance search rebuilds
+them through Mathlib's plus construction at every use. -/
+attribute [local instance high]
+  CategoryTheory.GrothendieckTopology.hasSheafify_addCommGrpCat_diagonal
+  CategoryTheory.GrothendieckTopology.wEqualsLocallyBijective_addCommGrpCat_diagonal
+
 /-! ### Comparing `ι` and its base change -/
 
 section Link
@@ -580,6 +587,37 @@ section
 
 variable {k : Type u} [Field k]
 
+/-- Over `Spec K`, translation by a `K`-point `b` of a `k`-group object `A`, read on
+`A ×_k Spec K`, is multiplication by the corresponding `K`-point `b_K` of `A_K`, followed by the
+projection `A_K ⟶ A`. -/
+private lemma lift_snd_comp_mul_left_eq (A : Over (Spec (.of k))) [GrpObj A] (K : Type u)
+    [Field K] [Algebra k K] (b : Over.mk (Spec.map (CommRingCat.ofHom (algebraMap k K))) ⟶ A) :
+    (CartesianMonoidalCategory.lift
+        (CartesianMonoidalCategory.fst A (Over.mk (Spec.map (CommRingCat.ofHom (algebraMap k K)))))
+        (CartesianMonoidalCategory.snd A (Over.mk (Spec.map (CommRingCat.ofHom (algebraMap k K))))
+          ≫ b) ≫ μ[A]).left =
+      (𝟙 ((Over.pullback (Spec.map (CommRingCat.ofHom (algebraMap k K)))).obj A) *
+        ((Over.homMk ((Over.pullback (Spec.map (CommRingCat.ofHom (algebraMap k K)))).obj A).hom
+            (Category.comp_id _) :
+            (Over.pullback (Spec.map (CommRingCat.ofHom (algebraMap k K)))).obj A ⟶
+              Over.mk (𝟙 (Spec (.of K)))) ≫
+          (Over.homMk (pullback.lift b.left (𝟙 _) (by simp)) (pullback.lift_snd _ _ _) :
+            Over.mk (𝟙 (Spec (.of K))) ⟶
+              (Over.pullback (Spec.map (CommRingCat.ofHom (algebraMap k K)))).obj A))).left ≫
+        pullback.fst A.hom (Spec.map (CommRingCat.ofHom (algebraMap k K))) := by
+  rw [← P_left, ← pEquiv_apply, MulEquiv.map_mul, pEquiv_apply, pEquiv_apply, Hom.mul_def,
+    Over.comp_left, Over.comp_left]
+  congr 1
+  apply pullback.hom_ext
+  · simp only [Over.lift_left, P_left]
+    erw [pullback.lift_fst, pullback.lift_fst]
+    exact (Category.id_comp _).symm
+  · simp only [Over.lift_left, P_left]
+    erw [pullback.lift_snd, pullback.lift_snd]
+    change _ = pullback.snd _ _ ≫ pullback.lift b.left (𝟙 _) _ ≫ pullback.fst _ _
+    rw [pullback.lift_fst]
+    rfl
+
 /-- **Autoduality: `j^* φ_θ = -id`** ([MilAV, III, Lemma 6.9 and Summary 6.11]). Let
 `X = (C, P)` be a curve over `k` with a divisor of degree one, of genus `g ≥ 1`, `A = (J, ι)` a
 Jacobian of `C` with `ι` additive, `j = j_P` the Abel–Jacobi map, and `D` the reduced effective
@@ -697,7 +735,7 @@ public theorem Jacobian.ι_app_pullback_phiMap_theta_eq_inv (X : CurveWithDegree
   have : IsIso τ.left := (Over.forget _).map_isIso τ
   have : Flat (Spec.map (CommRingCat.ofHom (algebraMap k K))) := by
     rw [Flat.SpecMap_iff, CommRingCat.hom_ofHom, RingHom.flat_algebraMap_iff]
-    infer_instance
+    exact Module.Flat.of_free
   /- The prime divisor `Θ_{P₀}` of `J_K` and the pull-back of `θ` to it. -/
   obtain ⟨Z, hZ⟩ := exists_primeDivisor_support_eq_thetaDivisor X₀ A₀ hg₀ j₀ hj₀
   have hZD : Z.idealSheaf =
@@ -731,9 +769,9 @@ public theorem Jacobian.ι_app_pullback_phiMap_theta_eq_inv (X : CurveWithDegree
   let Φ : (Over.mk (𝟙 (Spec (.of K))) ⟶ JK) →* (T ⟶ A.J) :=
     { toFun := fun aK => tT ≫ P A.J aK
       map_one' := by
-        rw [← pEquiv_apply, map_one, MonObj.comp_one]
+        rw [← pEquiv_apply, MulEquiv.map_one, MonObj.comp_one]
       map_mul' := fun a b => by
-        rw [← pEquiv_apply, map_mul, MonObj.comp_mul]
+        rw [← pEquiv_apply, MulEquiv.map_mul, MonObj.comp_mul]
         rfl }
   have hΦ : ∀ aK, (Φ aK).left = aK.left ≫ pullback.fst A.J.hom
       (Spec.map (CommRingCat.ofHom (algebraMap k K))) := fun aK => by
@@ -812,7 +850,7 @@ public theorem Jacobian.ι_app_pullback_phiMap_theta_eq_inv (X : CurveWithDegree
       · rw [ι'_app_left_fst X A K ι' hι'c K hdim _ (w : Stacks.Picard.smallOfScheme (bc X.f T))
           w.2 _ hdeg₀ (by
             apply (smallEquiv.{u} _).injective
-            rw [smallEquiv_smallSchemePullbackClassHom, AddEquiv.apply_symm_apply, ← hfst]
+            rw [AddEquiv.apply_symm_apply, smallEquiv_smallSchemePullbackClassHom, ← hfst]
             exact congrArg _ hcD)]
         rw [Over.comp_left, Category.assoc, ← hΦ, ← hy]
         change Spec.map (CommRingCat.ofHom (algebraMap K K)) ≫ _ = _
@@ -831,7 +869,7 @@ public theorem Jacobian.ι_app_pullback_phiMap_theta_eq_inv (X : CurveWithDegree
     exact (pullback.lift_snd _ _ _).trans (Category.comp_id _))
   have hjK' : jK' = j₀ * (u ≫ eK)⁻¹ := by
     apply (pEquiv A.J (Over.mk X₀.f)).injective
-    rw [map_mul, map_inv, pEquiv_apply, pEquiv_apply, pEquiv_apply]
+    rw [MulEquiv.map_mul, MulEquiv.map_inv, pEquiv_apply, pEquiv_apply, pEquiv_apply]
     have h1 : P A.J jK' = P (Over.mk X.f) (𝟙 ((Over.pullback
         (Spec.map (CommRingCat.ofHom (algebraMap k K)))).obj (Over.mk X.f))) ≫ j := by
       ext
@@ -860,19 +898,8 @@ public theorem Jacobian.ι_app_pullback_phiMap_theta_eq_inv (X : CurveWithDegree
     have htb : (CartesianMonoidalCategory.lift (CartesianMonoidalCategory.fst A.J T)
         (CartesianMonoidalCategory.snd A.J T ≫ b) ≫ μ[A.J]).left =
         (𝟙 JK * (uJ ≫ bK)).left ≫
-          pullback.fst A.J.hom (Spec.map (CommRingCat.ofHom (algebraMap k K))) := by
-      rw [← P_left, ← pEquiv_apply, map_mul, pEquiv_apply, pEquiv_apply, Hom.mul_def,
-        Over.comp_left, Over.comp_left]
-      congr 1
-      apply pullback.hom_ext
-      · simp only [Over.lift_left, P_left]
-        erw [pullback.lift_fst, pullback.lift_fst]
-        exact (Category.id_comp _).symm
-      · simp only [Over.lift_left, P_left]
-        erw [pullback.lift_snd, pullback.lift_snd]
-        change _ = pullback.snd _ _ ≫ pullback.lift b.left (𝟙 _) _ ≫ pullback.fst _ _
-        rw [pullback.lift_fst]
-        rfl
+          pullback.fst A.J.hom (Spec.map (CommRingCat.ofHom (algebraMap k K))) :=
+      lift_snd_comp_mul_left_eq A.J K b
     have key1 : jK'⁻¹ ≫ (𝟙 JK * (uJ ≫ bK)) =
         ((u ≫ (eK * bK * eK ^ (genus X.f - 1))) * j₀⁻¹) ≫ τ := by
       rw [MonObj.comp_mul, Category.comp_id, ← Category.assoc,
@@ -894,13 +921,13 @@ public theorem Jacobian.ι_app_pullback_phiMap_theta_eq_inv (X : CurveWithDegree
     (AbelianVariety.phiMap_mem_picZero A.J (Stacks.Divisors.picardClass D) b)
   have hz : z = (w₂ : Stacks.Picard.smallOfScheme (bc X.f T)) - w₁ := by
     apply (smallEquiv (bc X.f T)).injective
-    rw [map_sub]
+    rw [AddEquiv.map_sub]
     simp only [z, AddEquiv.apply_symm_apply]
     rw [← neg_neg (AbelianVariety.phiMap A.J (Stacks.Divisors.picardClass D) b), ← hodd]
     change Stacks.Picard.schemePullbackClassHom jK (-(Stacks.Picard.schemePullbackClassHom
       (ι[JK]).left (Stacks.Picard.schemePullbackClass _ (Stacks.Divisors.picardClass D) -
         Stacks.Picard.schemePullbackClass _ (Stacks.Divisors.picardClass D)))) = _
-    rw [map_neg, map_sub, map_sub]
+    rw [AddMonoidHom.map_neg, AddMonoidHom.map_sub, AddMonoidHom.map_sub]
     change -((Stacks.Picard.schemePullbackClass jK (Stacks.Picard.schemePullbackClass (ι[JK]).left
         (Stacks.Picard.schemePullbackClass _ (Stacks.Divisors.picardClass D)))) -
       Stacks.Picard.schemePullbackClass jK (Stacks.Picard.schemePullbackClass (ι[JK]).left
@@ -910,7 +937,8 @@ public theorem Jacobian.ι_app_pullback_phiMap_theta_eq_inv (X : CurveWithDegree
       Category.assoc, Category.assoc, hgrp₁, hgrp₂, hcl₁, hcl₂]
     abel
   have hdeg : degree X.f hdim T z = 0 := by
-    rw [hz, map_sub, AddMonoidHom.mem_ker.1 w₁.2, AddMonoidHom.mem_ker.1 w₂.2, sub_zero]
+    rw [hz, AddMonoidHom.map_sub, AddMonoidHom.mem_ker.1 w₁.property,
+      AddMonoidHom.mem_ker.1 w₂.property, sub_zero]
   refine ⟨hdeg, ?_⟩
   have hw : (⟨z, hdeg⟩ : (degree X.f hdim T).ker) = w₂ - w₁ := Subtype.ext hz
   have hb : Φ bK = b := by
@@ -919,7 +947,7 @@ public theorem Jacobian.ι_app_pullback_phiMap_theta_eq_inv (X : CurveWithDegree
     exact pullback.lift_fst _ _ _
   rw [hw, QuotientAddGroup.mk_sub]
   refine (A.ι_app_sub T _ _).trans ?_
-  rw [hw₁, hw₂, ← map_inv, ← map_mul, ← hb, ← map_inv]
+  rw [hw₁, hw₂, ← MonoidHom.map_inv, ← MonoidHom.map_mul, ← hb, ← MonoidHom.map_inv]
   exact congrArg Φ (pow_mul_inv_mul_pow_pred eK bK hg)
 
 end

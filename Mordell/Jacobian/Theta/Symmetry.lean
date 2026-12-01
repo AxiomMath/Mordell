@@ -59,6 +59,13 @@ universe u
 
 namespace Faltings
 
+/- The `AddCommGroup` instance of a scheme's Picard group needs `HasWeakSheafify` and
+`WEqualsLocallyBijective` on its site of opens; without these shortcuts, instance search rebuilds
+them through Mathlib's plus construction at every use. -/
+attribute [local instance high]
+  CategoryTheory.GrothendieckTopology.hasSheafify_addCommGrpCat_diagonal
+  CategoryTheory.GrothendieckTopology.wEqualsLocallyBijective_addCommGrpCat_diagonal
+
 section Curve
 
 variable {Ω : Type u} [Field Ω] [IsAlgClosed Ω] {C : Scheme.{u}} (g : C ⟶ Spec (.of Ω))
@@ -545,7 +552,7 @@ private lemma pi_lift_comp_sumMap {T : Over (Spec (.of k))}
   congr 1
   congr 1
   funext i
-  simp only [Function.comp_apply, Pi.lift_π_assoc]
+  simp only [Function.comp_apply, Pi.lift_comp_π_assoc]
 
 /-- `j(Q₁) + ⋯ + j(Q_{g-1})` lies on `Θ`. -/
 private lemma mem_thetaDivisor_list_prod (hg : 1 ≤ genus X.f) (hj : IsAbelJacobiMap X A j)

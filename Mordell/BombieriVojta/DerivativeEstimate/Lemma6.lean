@@ -615,10 +615,10 @@ public theorem exists_uniformizer_of_not_mem_exceptionalSet {K : Type u} [Field 
     (ht : letI := functionFieldAlgebra K fK; Transcendental K (x 1 / x 0))
     (zK : Spec (.of K) ⟶ CK) (hzK : zK ≫ fK = 𝟙 _) (hz : zK ∉ exceptionalSet K fK D x ht) :
     ∃ g : CK.presheaf.stalk (zK (closedPoint K)), algebraMap _ CK.functionField g = x 1 / x 0 ∧
-      maximalIdeal (CK.presheaf.stalk (zK (closedPoint K))) = Ideal.span {(g -
-        ((Scheme.ΓSpecIso (.of K)).inv ≫ fK.appTop ≫
-          CK.presheaf.germ ⊤ (zK (closedPoint K)) trivial).hom
-          ((Scheme.stalkClosedPointTo zK).hom g))} := by
+      maximalIdeal (CK.presheaf.stalk (zK (closedPoint K))) = Ideal.span
+        {g - ((Scheme.ΓSpecIso (.of K)).inv ≫ fK.appTop ≫
+            CK.presheaf.germ ⊤ (zK (closedPoint K)) trivial).hom
+          ((Scheme.stalkClosedPointTo zK).hom g)} := by
   classical
   simp only [exceptionalSet, Set.mem_ofPred_eq, not_and, not_or] at hz
   obtain ⟨h1, h2, -, -⟩ := hz hzK

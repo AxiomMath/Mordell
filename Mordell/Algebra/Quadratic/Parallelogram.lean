@@ -49,8 +49,7 @@ theorem map_add_of_add_add_sub_eq_two_nsmul {M N : Type*} [AddCommGroup M] [AddC
     f (x + y) = f x + f y := by
   have h2 := h y x
   rw [add_comm y x, ← neg_sub x y, map_neg_of_add_add_sub_eq_two_nsmul h0 h] at h2
-  refine eq_of_nsmul_eq_nsmul_of_addCommute two_ne_zero (AddCommute.all _ _) ?_
-  change 2 • f (x + y) = 2 • (f x + f y)
+  refine (AddCommute.all _ _).eq_of_nsmul_eq_nsmul two_ne_zero ?_
   rw [nsmul_add, ← h x y, ← h2]
   abel
 
@@ -93,8 +92,7 @@ variable {M N : Type*} [AddCommGroup M] [AddCommGroup N] {q : M → N}
 /-- A map to a torsion-free group satisfying the parallelogram law vanishes at `0`. -/
 private lemma map_zero_of_parallelogram [IsAddTorsionFree N]
     (h : ∀ x y, q (x + y) + q (x - y) = 2 • q x + 2 • q y) : q 0 = 0 :=
-  eq_of_nsmul_eq_nsmul_of_addCommute two_ne_zero (AddCommute.all _ _) <| by
-    simpa [two_nsmul] using h 0 0
+  (AddCommute.all _ _).eq_of_nsmul_eq_nsmul two_ne_zero <| by simpa [two_nsmul] using h 0 0
 
 /-- The parallelogram law for `q` gives the linear-case relation for `polar q · z`. -/
 private lemma polar_add_add_polar_sub

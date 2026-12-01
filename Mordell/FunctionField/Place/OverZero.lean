@@ -102,8 +102,13 @@ fraction field `F`. -/
 private lemma mem_or_inv_mem_locSub (𝔫 : Ideal (semilocalRing hz)) [𝔫.IsMaximal] (x : F) :
     x ∈ locSub hz 𝔫 ∨ x⁻¹ ∈ locSub hz 𝔫 := by
   haveI := (isFractionRing_semilocalRing hz).1
-  haveI : IsLocalization.AtPrime (locSub hz 𝔫) 𝔫 := by
-    unfold locSub; infer_instance
+  -- Instance search first tries `Subalgebra.toAlgebra` and `Subalgebra.isScalarTower_left` here.
+  -- Their subgoals `Algebra F (locSub hz 𝔫)` and `SMul F (locSub hz 𝔫)` time out through
+  -- `NormedAlgebra.toAlgebra`, so the canonical instances are given directly.
+  let : Algebra (semilocalRing hz) (locSub hz 𝔫) := (locSub hz 𝔫).algebra
+  have := IsScalarTower.subalgebra' (semilocalRing hz) F F (locSub hz 𝔫)
+  have : IsLocalization.AtPrime (locSub hz 𝔫) 𝔫 :=
+    Localization.subalgebra.isLocalization_ofField F _ _
   have := isDiscreteValuationRing_localization_semilocalRing hz 𝔫 (locSub hz 𝔫)
   haveI := this.1
   haveI := this.2

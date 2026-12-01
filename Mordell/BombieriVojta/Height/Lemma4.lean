@@ -111,7 +111,7 @@ public theorem isSeparable_residueField {Y : Scheme.{u}} (f : Y ⟶ Spec (.of K)
     (q : Spec (.of K) ⟶ Y) (hq : q ≫ f = 𝟙 _) :
     letI : Algebra K (Y.residueField (q (closedPoint K))) :=
       ((Scheme.ΓSpecIso (.of K)).inv ≫ f.appTop ≫ Y.Γevaluation (q (closedPoint K))).hom.toAlgebra
-    Algebra.IsSeparableExtension K (Y.residueField (q (closedPoint K))) := by
+    Algebra.IsTranscendentalSeparable K (Y.residueField (q (closedPoint K))) := by
   let : Algebra K (Y.residueField (q (closedPoint K))) :=
     ((Scheme.ΓSpecIso (.of K)).inv ≫ f.appTop ≫ Y.Γevaluation (q (closedPoint K))).hom.toAlgebra
   have hy := isRationalPoint_base_of_comp_eq_id f hq (closedPoint K)
@@ -127,7 +127,7 @@ public theorem isSeparable_residueField {Y : Scheme.{u}} (f : Y ⟶ Spec (.of K)
   have hbij : Function.Bijective (algebraMap K (Y.residueField (q (closedPoint K)))) :=
     ConcreteCategory.bijective_of_isIso
       ((Scheme.ΓSpecIso (.of K)).inv ≫ f.appTop ≫ Y.Γevaluation (q (closedPoint K)))
-  exact (Algebra.FormallySmooth.iff_isSeparableExtension _ _).mp
+  exact (Algebra.FormallySmooth.iff_isTranscendentalSeparable _ _).mp
     (Algebra.FormallySmooth.of_equiv (AlgEquiv.ofBijective (Algebra.ofId _ _) hbij))
 
 /-- The local ring at a `K`-rational point of a smooth `K`-scheme is regular. -/
@@ -193,8 +193,11 @@ public theorem maximalIdeal_stalk_pullback {C D : Scheme.{u}} [C.Over (Spec (.of
     {ς : C.presheaf.stalk ((p ≫ pr₁) (closedPoint K))}
     {ς' : D.presheaf.stalk ((p ≫ pr₂) (closedPoint K))}
     (hς : maximalIdeal _ = Ideal.span {ς}) (hς' : maximalIdeal _ = Ideal.span {ς'}) :
-    maximalIdeal (X.presheaf.stalk (p (closedPoint K))) =
-      Ideal.span {pr₁.stalkMap (p (closedPoint K)) ς, pr₂.stalkMap (p (closedPoint K)) ς'} := by
+    maximalIdeal (X.presheaf.stalk
+        (p (closedPoint K))) =
+      Ideal.span
+        {pr₁.stalkMap (p (closedPoint K)) ς,
+          pr₂.stalkMap (p (closedPoint K)) ς'} := by
   obtain ⟨I, hI⟩ : ∃ I : Ideal (X.presheaf.stalk
         (p (closedPoint K))), I = Ideal.span
       {pr₁.stalkMap (p (closedPoint K)) ς,

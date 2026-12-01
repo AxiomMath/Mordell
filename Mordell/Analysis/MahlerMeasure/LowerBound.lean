@@ -168,7 +168,7 @@ private lemma supNorm_le_fin (n : ℕ) : ∀ f : _root_.MvPolynomial (Fin n) ℂ
     intro I
     rw [← Finsupp.cons_tail I, ← MvPolynomial.finSuccEquiv_coeff_coeff, ← hp_def]
     by_cases hj : p.coeff (I 0) = 0
-    · rw [hj, MvPolynomial.coeff_zero, Finsupp.coe_zero, Pi.zero_apply, norm_zero]; positivity
+    · rw [hj, AddMonoidAlgebra.coeff_zero, Finsupp.zero_apply, norm_zero]; positivity
     refine (norm_coeff_le_supNorm _ _).trans ((ih _ hj).trans ?_)
     have hB : 0 < ((f.degreeOf 0).choose (f.degreeOf 0 / 2) : ℝ) := by
       exact_mod_cast Nat.choose_pos (Nat.div_le_self _ _)

@@ -53,6 +53,13 @@ universe u
 
 namespace Faltings
 
+/- The `AddCommGroup` instance of a scheme's Picard group needs `HasWeakSheafify` and
+`WEqualsLocallyBijective` on its site of opens; without these shortcuts, instance search rebuilds
+them through Mathlib's plus construction at every use. -/
+attribute [local instance high]
+  CategoryTheory.GrothendieckTopology.hasSheafify_addCommGrpCat_diagonal
+  CategoryTheory.GrothendieckTopology.wEqualsLocallyBijective_addCommGrpCat_diagonal
+
 /-! ### Picard classes on base changes -/
 
 /-- The pull-back `Pic(C) → Pic(C_K)` along a field extension `K / k` is injective
@@ -404,8 +411,7 @@ public theorem schemePullbackClass_abelJacobi_thetaNeg (X : CurveWithDegreeOneDi
     exact pow_mul_inv_mul_inv_pow_sub_one _ _ hg
   have hmor : ψ.left ≫ φ = pr ≫ j.left ≫ ι[A.J].left := by
     have h1 : (P A.J (ψ ≫ τ)).left = ψ.left ≫ φ := by
-      rw [P_left]
-      rfl
+      rw [P_left, Over.comp_left, Category.assoc]
     have h2 : ((P (Over.mk X.f) (𝟙 _) ≫ j) ≫ ι[A.J]).left = pr ≫ j.left ≫ ι[A.J].left := by
       rw [Over.comp_left, Over.comp_left, P_left, Over.id_left, Category.id_comp,
         Category.assoc]

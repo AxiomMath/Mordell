@@ -22,8 +22,8 @@ Its constant term `∂_l f (0) ∈ K` is `PowerSeries.constantCoeff (∂_l f)`.
 ## Implementation notes
 
 `∂_l` is defined as the `K`-linear map `(l !)⁻¹ • D ^ l`, where `D` is Mathlib's formal
-derivative `PowerSeries.derivative K` viewed as a linear endomorphism; linearity is thus part of
-the data. The value `∂_l f (0)` is not given a separate name: it is
+derivative `PowerSeries.derivative (R := K)` viewed as a linear endomorphism; linearity is thus
+part of the data. The value `∂_l f (0)` is not given a separate name: it is
 `PowerSeries.constantCoeff (dividedDerivative K l f)`, and `constantCoeff_dividedDerivative`
 identifies it with the coefficient of `X ^ l` in `f`.
 
@@ -47,7 +47,7 @@ open _root_.PowerSeries in
 public theorem constantCoeff_dividedDerivative {K : Type*} [Field K] [CharZero K] (l : ℕ)
     (f : K⟦X⟧) : constantCoeff (dividedDerivative K l f) = coeff l f := by
   rw [← coeff_zero_eq_constantCoeff_apply, dividedDerivative, LinearMap.smul_apply,
-    Module.End.pow_apply, coeff_smul]
+    pow_apply_eq_iterate, coeff_smul]
   simp [coeff_iterate_derivative, Nat.factorial_ne_zero]
 
 end Faltings.PowerSeries

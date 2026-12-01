@@ -6,6 +6,7 @@ public import StacksFrontier.AlgebraicGeometry.SectionProduct.Tensor
 public import StacksFrontier.AlgebraicGeometry.NormInvertible.PullbackGenerator
 public import StacksFrontier.Topology.Sheaves.Cohomology.Torsors.TensorOfGeneratorTorsors
 public import StacksFrontier.AlgebraicGeometry.ProjEulerSequence.StructureMorphism
+import StacksFrontier.AlgebraicGeometry.SectionRingProjTheta.TwistRemarkSections
 
 /-!
 # The local generator `e_{ijj'}` of `𝒪(V)`
@@ -122,6 +123,7 @@ public lemma IsGen.tensorSection_self {X : Scheme.{u}} {A B : X.Modules} {V : X.
         (Stacks.SheafOfModules.TensorStalkRingedSpace.toTensorSheafSection X.toRingedSpace A B
           (op V) (sa.val ⊗ₜ[X.toRingedSpace.presheaf.obj (op V)] sb.val))) := by
     funext r
+    rw [← Stacks.SectionRingProjTheta.tensorSheafIsoTensorObj_hom_toTensorSheafSection A B V a b]
     exact ((ι.hom.val.app (op V)).hom.map_smul r _).symm
   rw [key]
   exact (bijective_hom_val_app ι (op V)).comp h

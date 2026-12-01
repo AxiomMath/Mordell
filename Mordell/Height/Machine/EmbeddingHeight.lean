@@ -149,6 +149,6 @@ public noncomputable def EmbeddingGroup.height {k : Type u} [Field k] [Algebra �
     [Algebra.IsAlgebraic ℚ k] {X : Scheme.{u}} (f : X ⟶ Spec (.of k))
     [IsProjectiveVariety k f] [Smooth f] :
     EmbeddingGroup f →+ ({p : Spec (.of k) ⟶ X // p ≫ f = 𝟙 _} → ℝ) :=
-  FreeAbelianGroup.lift fun e => e.2.height
+  FreeAddCommGroup.lift fun e => e.2.height
 
 end Faltings

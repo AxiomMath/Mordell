@@ -74,6 +74,13 @@ namespace Faltings
 attribute [local instance]
   Stacks.AlgebraicGeometry.ProjectiveSpaceGeneratingSections.globalSectionsModule
 
+/- The `AddCommGroup` instance of a scheme's Picard group needs `HasWeakSheafify` and
+`WEqualsLocallyBijective` on its site of opens; without these shortcuts, instance search rebuilds
+them through Mathlib's plus construction at every use. -/
+attribute [local instance high]
+  CategoryTheory.GrothendieckTopology.hasSheafify_addCommGrpCat_diagonal
+  CategoryTheory.GrothendieckTopology.wEqualsLocallyBijective_addCommGrpCat_diagonal
+
 /-! ### Rational points over a field -/
 
 section Points
@@ -300,7 +307,7 @@ private theorem embeddingClass_eq_picardClass {k : Type u} [Field k] {Y : Scheme
     (φ : ProjectiveEmbedding f n) (L : Y.Modules) [hL : Stacks.Ample.IsInvertibleModule Y L]
     (s : Fin (n + 1) → Γ(L, ⊤)) (hs : Stacks.ProjectiveFromSections.GeneratesStalks s)
     (hφ : φ.hom = Stacks.ProjectiveFromSections.toProjectiveSpaceOver s hs f) :
-    embeddingClass f (FreeAbelianGroup.of ⟨n, φ⟩) =
+    embeddingClass f (FreeAddCommGroup.of ⟨n, φ⟩) =
       Stacks.SheafOfModules.picardClass Y.presheaf
         (Stacks.RingedSpace.structureIsSheaf Y.toRingedSpace) L
         (Stacks.SheafOfModules.IsInvertible.ofAlgebraicGeometry _ _ L hL) := by
@@ -323,8 +330,8 @@ variable {k : Type u} [Field k] [Algebra ℚ k] [Algebra.IsAlgebraic ℚ k]
 /-- The height of the generator `[φ]` of `Emb(X)` is the height of `φ`. -/
 private theorem height_of {X : Scheme.{u}} {f : X ⟶ Spec (.of k)} [IsProjectiveVariety k f]
     [Smooth f] {n : ℕ} (φ : ProjectiveEmbedding f n) :
-    EmbeddingGroup.height f (FreeAbelianGroup.of ⟨n, φ⟩) = φ.height :=
-  FreeAbelianGroup.lift_apply_of _ _
+    EmbeddingGroup.height f (FreeAddCommGroup.of ⟨n, φ⟩) = φ.height :=
+  FreeAddCommGroup.lift_apply_of _ _
 
 /-- Every pull-back `g^* cl(γ)` is the class of some `γ' ∈ Emb(X)`, and then `h_{γ'}` is
 `h_γ ∘ g` up to a bounded function. -/
@@ -339,7 +346,7 @@ private theorem exists_embeddingClass_eq_pullback_and_abs_height_sub_le {X Y : S
           |EmbeddingGroup.height fX γ' x - EmbeddingGroup.height fY γ y| ≤ C := by
   obtain ⟨m, n, φ, ψ, h⟩ := exists_embeddingClass_sub_eq fX
     (Stacks.SheafOfModules.pullbackPicardHom g (embeddingClass fY γ))
-  have hcl : embeddingClass fX (FreeAbelianGroup.of ⟨n, ψ⟩ - FreeAbelianGroup.of ⟨m, φ⟩) =
+  have hcl : embeddingClass fX (FreeAddCommGroup.of ⟨n, ψ⟩ - FreeAddCommGroup.of ⟨m, φ⟩) =
       _ := (map_sub _ _ _).trans h
   obtain ⟨C, hC⟩ := EmbeddingGroup.exists_abs_height_sub_height_comp_le g hg γ _ hcl
   exact ⟨_, hcl, C, by rintro x ⟨_, _⟩ rfl; exact hC x⟩
@@ -409,11 +416,11 @@ public theorem CurveWithDegreeOneDivisor.exists_neg_le_vojtaHeight_one_one_one {
   letI : X.C.Over (Spec (.of k)) := ⟨X.f⟩
   letI : (pullback X.f X.f).Over (Spec (.of k)) := ⟨pullback.fst X.f X.f ≫ X.f⟩
   obtain ⟨γ₁, hγ₁, C₁, hC₁⟩ := exists_embeddingClass_eq_pullback_and_abs_height_sub_le
-    (pullback.fst X.f X.f) rfl (FreeAbelianGroup.of ⟨n, φNP⟩)
+    (pullback.fst X.f X.f) rfl (FreeAddCommGroup.of ⟨n, φNP⟩)
   obtain ⟨γ₂, hγ₂, C₂, hC₂⟩ := exists_embeddingClass_eq_pullback_and_abs_height_sub_le
-    (pullback.snd X.f X.f) pullback.condition.symm (FreeAbelianGroup.of ⟨n, φNP⟩)
+    (pullback.snd X.f X.f) pullback.condition.symm (FreeAddCommGroup.of ⟨n, φNP⟩)
   have hγ : embeddingClass _
-      ((1 + s) • γ₁ + (1 + s) • γ₂ - (N : ℤ) • FreeAbelianGroup.of ⟨m, φB⟩) =
+      ((1 + s) • γ₁ + (1 + s) • γ₂ - (N : ℤ) • FreeAddCommGroup.of ⟨m, φB⟩) =
       picardClassOfWeilDivisor (pullback.fst X.f X.f ≫ X.f) (nDiagonal X.f N) := by
     rw [picardClassOfWeilDivisor_nDiagonal, map_sub, map_add, map_zsmul, map_zsmul, map_zsmul,
       hγ₁, hγ₂, (embeddingClass_eq_picardClass φB M y hy hφB).trans hM,

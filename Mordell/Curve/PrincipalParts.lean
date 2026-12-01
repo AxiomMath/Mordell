@@ -226,7 +226,7 @@ private lemma exists_toPrincipalPartsSheaf_eq (U : C.Opens)
   obtain ⟨W, hWU, ⟨c, hc⟩, hxW⟩ := (TopCat.Presheaf.isLocallySurjective_iff
     (toSheafify (Opens.grothendieckTopology C)
       (Limits.cokernel (toRationalFunctionPresheaf K f)).presheaf)).1
-      (inferInstanceAs (Presheaf.IsLocallySurjective _ _)) U s x hx
+      (Presheaf.isLocallySurjective_toSheafify' _ _) U s x hx
   obtain ⟨t, rfl⟩ := cokernel_π_app_surjective K f (op W) c
   refine ⟨W, hWU, hxW, (show PLift (Nonempty W) → C.functionField from t) ⟨⟨⟨x, hxW⟩⟩⟩, ?_⟩
   rw [← cst_eq K f W x hxW t]

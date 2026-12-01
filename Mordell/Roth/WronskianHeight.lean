@@ -262,11 +262,11 @@ private theorem logHeight_det_dd_le [AdmissibleAbsValues K]
   have hW : (fun j : W.support => W.coeff (j : Fin N →₀ ℕ)) =
       fun j => ∑ t, A (j, t) * X t := by
     ext j
-    refine (congrArg (fun q : MvPolynomial (Fin N) K => q.coeff (j : Fin N →₀ ℕ))
-      (det_dd_eq_sum J P)).trans ?_
+    refine (MvPolynomial.ext_iff.1 (det_dd_eq_sum J P) (j : Fin N →₀ ℕ)).trans ?_
     rw [coeff_sum]
     refine Finset.sum_congr rfl fun t _ => ?_
-    rw [coeff_smul, coeff_sum_sign_prod_dd_monomial, smul_eq_mul, mul_comm]
+    rw [AddMonoidAlgebra.coeff_smul_apply, coeff_sum_sign_prod_dd_monomial, smul_eq_mul,
+      mul_comm]
   have hX : logHeight X = (s + 1) * logHeight x := by
     simpa [X] using logHeight_fun_prod_eq (ι := fun _ : Fin (s + 1) => P.support)
       (x := fun _ => x) fun _ => coeff_support_ne_zero hP
@@ -300,8 +300,7 @@ private lemma joinExp_apply_castSucc (a : Fin (n + 1) →₀ ℕ) (b : Fin 1 →
   have h1 : i.castSucc ∉ Set.range (fun _ : Fin 1 => Fin.last (n + 1)) := by
     rintro ⟨_, h⟩
     exact (Fin.castSucc_lt_last i).ne' h
-  rw [joinExp, Finsupp.add_apply,
-    Finsupp.mapDomain_apply_of_injective (Fin.castSucc_injective _),
+  rw [joinExp, Finsupp.add_apply, Finsupp.mapDomain_apply_of_injective (Fin.castSucc_injective _),
     Finsupp.mapDomain_of_notMem_range _ _ h1, add_zero]
 
 private lemma joinExp_apply_last (a : Fin (n + 1) →₀ ℕ) (b : Fin 1 →₀ ℕ) :

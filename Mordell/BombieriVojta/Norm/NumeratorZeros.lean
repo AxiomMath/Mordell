@@ -6,7 +6,7 @@ public import StacksFrontier.AlgebraicGeometry.EtaleCohomology.Curves.ClosedPoin
 public import StacksFrontier.AlgebraicGeometry.Picard.SmoothCurveLocalDimension
 public import StacksFrontier.AlgebraicGeometry.EtaleCohomology.HenselianRings.EtaleLocalRingBaseChange
 public import StacksFrontier.AlgebraicGeometry.Variety.Smooth.RegularStalk
-public import StacksFrontier.AlgebraicGeometry.Chow.Vocabulary.PrincipalCycleSupplement
+public import StacksFrontier.AlgebraicGeometry.Chow.Vocabulary.PrincipalCycle
 public import StacksFrontier.AlgebraicGeometry.Constructions.ProjectiveSpaceCharts
 public import Mordell.AlgebraicGeometry.ProjectiveSpace.GenericPoint
 public import Mordell.BombieriVojta.Projection.Degree
@@ -163,7 +163,7 @@ private theorem exists_mul_eq_of_forall_height_one [IsNoetherianRing B] [IsInteg
       have hPz : P.comap (algebraMap A B) = z := by
         refine eq_span_of_le_span hπ ?_ ?_
         · intro h0
-          exact Ideal.ne_bot_of_height_eq_one hPh (Ideal.eq_bot_of_comap_eq_bot h0)
+          exact Ideal.ne_bot_of_height_eq_one hPh (Ideal.eq_bot_of_under_eq_bot h0)
         · intro a ha
           by_contra haz
           have hu : IsUnit (algebraMap B Bz (algebraMap A B a)) :=
@@ -227,7 +227,7 @@ public theorem exists_prime_comap_eq_span [IsNoetherianRing A] [Algebra.IsIntegr
   set z := P.comap (algebraMap A B) with hzdef
   have : z.IsPrime := Ideal.IsPrime.comap _
   have hz0 : z ≠ ⊥ := fun h0 =>
-    Ideal.ne_bot_of_height_eq_one hP (Ideal.eq_bot_of_comap_eq_bot h0)
+    Ideal.ne_bot_of_height_eq_one hP (Ideal.eq_bot_of_under_eq_bot h0)
   have : P.LiesOver z := ⟨rfl⟩
   have hzh : z.height ≤ 1 := by
     rw [← hP, Ideal.height_eq_height_add_of_liesOver_of_hasGoingDown z P]
@@ -725,7 +725,7 @@ public theorem aeval_num_eq_zero_iff_of_isReducedNormRepresentation (k : Type u)
     refine ⟨q, fun r hr => ?_, w, hwq, hw1, ?_⟩
     · rw [hAL r]
       have hrQ : algebraMap (MvPolynomial (Fin 2) k) Γ(X, W) r ∈ Q := by
-        rw [← Ideal.mem_comap, ← Ideal.under_def, hQ𝔪]
+        rw [← Ideal.mem_under, hQ𝔪]
         exact hr
       obtain ⟨t, ht, htr⟩ := (mem_maximalIdeal_stalk_iff hW hqW
         (algebraMap (MvPolynomial (Fin 2) k) X.functionField r)).mpr
@@ -853,7 +853,7 @@ public theorem aeval_num_eq_zero_iff_of_isReducedNormRepresentation (k : Type u)
               RingHom.comp_apply] at h₂
             exact h₂
           have hpos := (ord_pos_iff hw1 (inv_ne_zero hr0)).mpr hmem
-          rw [Stacks.Chow.ord_inv_eq_neg' hr0 (inv_ne_zero hr0) (mul_inv_cancel₀ hr0)] at hpos
+          rw [Scheme.ord_inv] at hpos
           omega
       have hnn : 0 ≤ X.ord η w' := by
         rw [hηdef, ord_div (hy i) (hy 0)]

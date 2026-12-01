@@ -297,8 +297,7 @@ public theorem span_eq_top_of_isPullback {k : Type u} [Field k] {C X : Scheme.{u
   have hfg : (Subalgebra.toSubmodule A).FG := Submodule.fg_span (Set.finite_range gen)
   have hΘS : ∀ p, Θ p ∈ S := by
     intro p
-    induction p using TensorProduct.induction_on with
-    | zero => rw [map_zero]; exact S.zero_mem
+    induction p using TensorProduct.inductionOn with
     | tmul a b =>
       rw [hΘ, mul_comm]
       exact hprod _ _

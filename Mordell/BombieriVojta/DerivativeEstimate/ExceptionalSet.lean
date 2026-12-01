@@ -1,8 +1,8 @@
 module
 public import Mordell.BombieriVojta.DerivativeEstimate.PlaneRelation
 public import StacksFrontier.AlgebraicGeometry.Curves.NonsingularProjectiveModel
-public import Mathlib.AlgebraicGeometry.OrderOfVanishing
-
+public import Mathlib.AlgebraicGeometry.OrderOfVanishing.Basic
+public import Mathlib.AlgebraicGeometry.OrderOfVanishing.DVR
 /-!
 # The exceptional set `Z`
 

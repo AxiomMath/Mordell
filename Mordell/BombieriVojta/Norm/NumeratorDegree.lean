@@ -2285,7 +2285,7 @@ private theorem ordAt_num_eq_finsum_chart {k : Type u} [Field k] {X : Scheme.{u}
         have h₂ := congrArg (algebraMap K X.functionField) h₁
         rwa [map_mul, map_inv₀, hKLW, hKLW] at h₂
       have hpos := (ord_pos_iff hw1 (inv_ne_zero hr0)).mpr hmem
-      rw [Stacks.Chow.ord_inv_functionField hr0] at hpos
+      rw [Scheme.ord_inv] at hpos
       omega
   -- the order of `U i` along a prime divisor of `𝔸²` is the push-forward of `Dᵢ`
   have hperY : ∀ y : PrimeSpectrum (MvPolynomial (Fin 2) k), y.asIdeal.height = 1 →
@@ -3270,7 +3270,7 @@ private theorem exists_ordAt_inf_norm_eq_of_isReducedNormRepresentation
       change X.germToFunctionField W' (pr₁.appLE C₁ W' inf_le_left (sec₁ 0)) = _
       rw [hpr₁', hsec₁]
     have hinv : ι₁ (x a / x 0) = (ι₁ (x 0 / x a))⁻¹ := by rw [← map_inv₀, inv_div]
-    rw [hinv, Stacks.Chow.ord_inv_functionField hne]
+    rw [hinv, Scheme.ord_inv]
     omega
   -- (G2): `Dᵢ` has no component at infinity
   have hG2' : ∀ z : Spec Γ(X, W'), z ∈ F' →
@@ -3358,7 +3358,7 @@ private theorem exists_ordAt_inf_norm_eq_of_isReducedNormRepresentation
       rw [← hpr₁ePC]
       exact hchart a ha _ ((ord_nonneg_iff hc1 hxa0).mp h))
     have hpos : 0 < C.ord (x 0 / x a) (pr₁ (e₁ c)) := by
-      rw [show x 0 / x a = (x a / x 0)⁻¹ by rw [inv_div], Stacks.Chow.ord_inv_functionField hxa0]
+      rw [show x 0 / x a = (x a / x 0)⁻¹ by rw [inv_div], Scheme.ord_inv]
       omega
     have hePCW' : e₁ c ∈ W' := ⟨hchart₁ _ ((ord_nonneg_iff hc1 hx0a).mp hpos.le),
       show pr₂ (e₁ c) ∈ C₀ by rw [hpr₂ePC]; exact hηC₀⟩

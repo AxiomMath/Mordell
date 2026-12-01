@@ -137,6 +137,13 @@ Indeed `U₂ ≅ H⁰(C × C, 𝒪(V))` with `V = d₁ P × C + d₂ C × P + d 
 * [E. Bombieri, *The Mordell conjecture revisited*][bombieri1990], Section 8, p. 631
 -/
 
+/- The `AddCommGroup` instance of a scheme's Picard group needs `HasWeakSheafify` and
+`WEqualsLocallyBijective` on its site of opens; without these shortcuts, instance search rebuilds
+them through Mathlib's plus construction at every use. -/
+attribute [local instance high]
+  CategoryTheory.GrothendieckTopology.hasSheafify_addCommGrpCat_diagonal
+  CategoryTheory.GrothendieckTopology.wEqualsLocallyBijective_addCommGrpCat_diagonal
+
 open CategoryTheory CategoryTheory.Limits AlgebraicGeometry Module Faltings
 open Faltings.BombieriVojta
 
@@ -285,12 +292,12 @@ private theorem β_add_right (x y y' : Stacks.Picard.ofScheme X) :
 private theorem β_zsmul_left (n : ℤ) (x y : Stacks.Picard.ofScheme X) :
     β k pX hX (n • x) y = n * β k pX hX x y := by
   have h := (picardIntersection k pX (𝟙 X) 2 hX).map_update_smul ![x, y] 0 n x
-  simpa only [update_vec_zero, smul_eq_mul, β] using h
+  simpa only [update_vec_zero, RingHom.id_apply, smul_eq_mul, β] using h
 
 private theorem β_zsmul_right (n : ℤ) (x y : Stacks.Picard.ofScheme X) :
     β k pX hX x (n • y) = n * β k pX hX x y := by
   have h := (picardIntersection k pX (𝟙 X) 2 hX).map_update_smul ![x, y] 1 n y
-  simpa only [update_vec_one, smul_eq_mul, β] using h
+  simpa only [update_vec_one, RingHom.id_apply, smul_eq_mul, β] using h
 
 private theorem β_neg_right (x y : Stacks.Picard.ofScheme X) :
     β k pX hX x (-y) = - β k pX hX x y := by
@@ -689,7 +696,6 @@ private theorem ord_genericCoord_add_eq_zero {X : Scheme.{u}} [IsIntegral X]
     (t : Γ(L, ⊤)) (ht : Z.genericPoint ∈ Stacks.NonvanishingOpen.nonvanishingOpen X L t) :
     X.ord (Stacks.Zeta.genericCoord X L s hs t) Z.genericPoint +
       orderOfVanishingMeromorphic X L s hs Z = 0 := by
-  have hx1 := PrimeDivisor.coheight_genericPoint Z
   have hgen := (Stacks.SectionProduct.mem_nonvanishingLocus_iff_generates L t
     Z.genericPoint).1 ht
   have ha0 := genericCoord_ne_zero L s hs ht
@@ -700,7 +706,7 @@ private theorem ord_genericCoord_add_eq_zero {X : Scheme.{u}} [IsIntegral X]
   obtain ⟨ϖ, hϖ⟩ := IsDiscreteValuationRing.exists_irreducible (X.presheaf.stalk Z.genericPoint)
   have hπ0 : algebraMap (X.presheaf.stalk Z.genericPoint) X.functionField ϖ ≠ 0 := by
     simpa using hϖ.ne_zero
-  have hπ1 := Stacks.BombieriStepanov.ord_algebraMap_irreducible hx1 hϖ
+  have hπ1 := Scheme.ord_algebraMap_irreducible hϖ
   set πK := algebraMap (X.presheaf.stalk Z.genericPoint) X.functionField ϖ with hπK
   set a := Stacks.Zeta.genericCoord X L s hs t with ha
   set b := a * πK⁻¹ with hb
@@ -1054,7 +1060,7 @@ private theorem ord_eq_neg_of_forall_ord_le (k : Type u) [Field k] {C : Scheme.{
     (hℓ0 ν) Q.1 Q.2
   rw [Finsupp.smul_apply, smul_eq_mul] at hlow
   -- a section `g` of `𝒪(NP)` not vanishing at `Q`
-  obtain ⟨g, hgL, hgv⟩ := SetLike.not_le_iff_exists.mp
+  obtain ⟨g, hgL, hgv⟩ := IsConcreteLE.not_le_iff_exists.mp
     (exists_mem_rrSpace_notMem_vanishingSpace f (closedDivisor ((N : ℤ) • P))
       (by rw [sum_closedDivisor_smul f P hPclosed hP]; omega) Q)
   have hg0 : g ≠ 0 := by rintro rfl; exact hgv (zero_mem _)
@@ -1335,8 +1341,7 @@ private theorem le_finrank_cohomology_vojtaLineBundle (k : Type u) [Field k] [Nu
       (pullback.fst f f) (pullback.snd f f) (pullback.lift_fst _ _ _) (pullback.lift_snd _ _ _)
       (δ₁ : ℤ) δ₂ d).trans ?_
     rw [show AlgebraicGeometry.ExceptionalCurveContraction.cls H = _ from hH]
-    rw [map_add, map_add]
-    repeat rw [map_zsmul]
+    simp only [map_add, map_zsmul]
     change (δ₁ : ℤ) • q₁ a + (δ₂ : ℤ) • q₂ a - _ = _
     module
   have hK : canonicalClass pX = q₁ ω + q₂ ω + (0 : ℤ) • D := by

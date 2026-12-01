@@ -129,6 +129,6 @@ theorem CurveWithDegreeOneDivisor.isClosedImmersion_map_toProjectiveSpaceOver
   rw [map_add, map_zsmul, map_zsmul, e _ _ (pullback.lift_fst _ _ _),
     e _ _ (pullback.lift_snd _ _ _), hL]
   simp only [CurveWithDegreeOneDivisor.vojtaClass, zero_smul, add_zero, map_zsmul]
-  rw [mul_zsmul, mul_zsmul, map_zsmul, map_zsmul, zero_zsmul, add_zero]
+  rw [mul_zsmul, mul_zsmul]
 
 end Faltings

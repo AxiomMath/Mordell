@@ -49,7 +49,7 @@ private noncomputable abbrev iterPDeriv (I : Fin m →₀ ℕ) : Module.End K (M
 private lemma commute_pderivₗ (μ ν : Fin m) :
     Commute (pderivₗ (K := K) μ) (pderivₗ ν) := by
   refine LinearMap.ext fun p => MvPolynomial.ext _ _ fun n => ?_
-  simp only [Module.End.mul_apply, Derivation.coeFn_coe, coeff_pderiv, Finsupp.add_apply]
+  simp only [mul_apply_eq_comp, Derivation.coeFn_coe, coeff_pderiv, Finsupp.add_apply]
   by_cases h : μ = ν
   · subst h; rfl
   · simp [h, Ne.symm h, add_right_comm n]
@@ -62,7 +62,7 @@ private lemma iterPDeriv_mul (I J : Fin m →₀ ℕ) :
   have : IsMulCommutative (Submonoid.closure (Set.range (pderivₗ (K := K) (m := m)))) :=
     Submonoid.isMulCommutative_closure _ <| by
       rintro _ ⟨μ, rfl⟩ _ ⟨ν, rfl⟩ -
-      exact commute_pderivₗ (K := K) μ ν
+      exact commute_pderivₗ μ ν
   let := IsMulCommutative.instCommMonoid
     (M := Submonoid.closure (Set.range (pderivₗ (K := K) (m := m))))
   let a : Fin m → Submonoid.closure (Set.range (pderivₗ (K := K) (m := m))) := fun μ =>
@@ -77,7 +77,7 @@ private lemma iterPDeriv_mul (I J : Fin m →₀ ℕ) :
 private lemma smul_iterPDeriv_smul_iterPDeriv (a b : K) (I J : Fin m →₀ ℕ)
     (Q : MvPolynomial (Fin m) K) :
     a • iterPDeriv J (b • iterPDeriv I Q) = (a * b) • iterPDeriv (J + I) Q := by
-  rw [LinearMap.map_smul, smul_smul, ← Module.End.mul_apply, iterPDeriv_mul]
+  rw [LinearMap.map_smul, smul_smul, ← mul_apply_eq_comp, iterPDeriv_mul]
 
 /-- The factorial scaling `(i₁! ⋯ iₘ!)⁻¹` of the divided derivative is nonzero. -/
 private lemma inv_prod_factorial_ne_zero [CharZero K] (I : Fin m →₀ ℕ) :

@@ -122,9 +122,8 @@ public theorem isOver_projectionToProjectiveLine (k : Type u) [Field k] [NumberF
       ((Submodule.span k (Set.range x) : Submodule k C.functionField) : Set C.functionField) =
         {g | g = 0 ∨ ∀ Q : C, IsClosed ({Q} : Set C) → 0 ≤ C.ord g Q + D Q})
     (a : Fin n) :
-    letI : C.Over (Spec (.of k)) := ⟨f⟩
-    (projectionToProjectiveLine k f hg D hDcl N hN hD x hli hspan a).IsOver (Spec (.of k)) :=
-  letI : C.Over (Spec (.of k)) := ⟨f⟩
+    (projectionToProjectiveLine k f hg D hDcl N hN hD x hli hspan a).IsOver f
+      (projectiveSpaceOver 1 (Spec (.of k)) ↘ Spec (.of k)) :=
   haveI := isProper_projectiveSpaceOver 1 (Spec (.of k))
   Scheme.RationalMap.isOver_iff.mpr
     (Scheme.RationalMap.equivFunctionField f (projectiveSpaceOver 1 (Spec (.of k)) ↘ Spec (.of k))

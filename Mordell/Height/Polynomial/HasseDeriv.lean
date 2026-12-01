@@ -47,8 +47,8 @@ private theorem coeff_hasseDeriv {R σ : Type*} [CommSemiring R] (I K : σ →�
       ((∏ μ ∈ I.support, ((K + I) μ).choose (I μ) : ℕ) : R) * P.coeff (K + I) := by
   classical
   conv_lhs => rw [P.as_sum]
-  simp only [map_sum, Faltings.MvPolynomial.hasseDeriv_monomial, coeff_sum, coeff_smul,
-    coeff_monomial, smul_eq_mul]
+  simp only [map_sum, Faltings.MvPolynomial.hasseDeriv_monomial, coeff_sum,
+    AddMonoidAlgebra.coeff_smul_apply, coeff_monomial, smul_eq_mul]
   rw [Finset.sum_eq_single (K + I)]
   · simp
   · intro J _ hJ
@@ -147,7 +147,7 @@ private theorem sumLocalHeight_le {κ τ : Type*} [Finite κ] [Finite τ] (u : �
   unfold sumLocalHeight
   calc ∑ᶠ w : NumberFieldPlace F, w.localHeight u ≤
         ∑ᶠ w : NumberFieldPlace F, (g w + w.localHeight v) :=
-        finsum_le_finsum' (NumberFieldPlace.finite_support_localHeight hu0)
+        finsum_le_finsum (NumberFieldPlace.finite_support_localHeight hu0)
           ((hg.union hv).subset (Function.support_add _ _))
           fun w => localHeight_le w u v j b hu hk huv hbN
     _ = _ := by rw [finsum_add_distrib hg hv, hgsum, add_comm]
@@ -161,10 +161,10 @@ private theorem prod_choose_le_two_pow {R σ : Type*} [CommSemiring R] [Fintype 
     {J : σ →₀ ℕ} (hJ : J ∈ P.support) :
     ∏ μ ∈ I.support, (J μ).choose (I μ) ≤ 2 ^ ∑ μ, r μ :=
   calc ∏ μ ∈ I.support, (J μ).choose (I μ) ≤ ∏ μ ∈ I.support, 2 ^ r μ :=
-        Finset.prod_le_prod' fun μ _ => (Nat.choose_le_two_pow _ _).trans
+        Finset.prod_le_prod fun μ _ => (Nat.choose_le_two_pow _ _).trans
           (Nat.pow_le_pow_right (by norm_num) ((le_degreeOf_of_mem_support μ hJ).trans (hr μ)))
     _ ≤ ∏ μ, 2 ^ r μ :=
-        Finset.prod_le_prod_of_subset_of_one_le' (Finset.subset_univ _)
+        Finset.prod_le_prod_of_subset_of_one_le (Finset.subset_univ _)
           fun _ _ _ => Nat.one_le_two_pow
     _ = 2 ^ ∑ μ, r μ := Finset.prod_pow_eq_pow_sum _ _ _
 

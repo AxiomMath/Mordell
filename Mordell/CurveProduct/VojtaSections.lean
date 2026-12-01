@@ -123,7 +123,7 @@ private lemma intersectionNumber_pair_comm (k : Type u) [Field k] {Y : Scheme.{u
 
 /-- A bilinear form is additive in its second argument: `I(c, a - b) = I(c, a) - I(c, b)`. -/
 private lemma multilinearMap_fin_two_sub {R M N : Type*} [CommRing R] [AddCommGroup M]
-    [Module R M] [AddCommGroup N] [Module R N] (I : MultilinearMap R (fun _ : Fin 2 => M) N)
+    [Module R M] [AddCommGroup N] [Module R N] (I : (Fin 2 → M) →ₘₗ[R] N)
     (c a b : M) : I ![c, a - b] = I ![c, a] - I ![c, b] := by
   have h := (I.curryLeft c).cons_add Fin.elim0 (a - b) b
   rw [sub_add_cancel] at h

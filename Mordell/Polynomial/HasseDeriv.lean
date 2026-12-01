@@ -80,7 +80,8 @@ public theorem hasseDeriv_eq_inv_prod_factorial_smul {K : Type*} [Field K] [Char
     ext c
     have h := coeff_ofFn_prod (K := K) id Function.injective_id ⇑I (monomial b r) c
     simp only [id] at h
-    rw [coeff_smul, coeff_smul, h, coeff_monomial, coeff_monomial, Finsupp.univ_sum_single]
+    rw [AddMonoidAlgebra.coeff_smul_apply, AddMonoidAlgebra.coeff_smul_apply, h, coeff_monomial,
+      coeff_monomial, Finsupp.univ_sum_single]
     by_cases hb : b = c + I
     · subst hb
       have hfac : (∏ μ, ((I μ).factorial : K)) ≠ 0 :=

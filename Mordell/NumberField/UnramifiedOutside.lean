@@ -113,7 +113,7 @@ private lemma dvd_of_ramificationIdx_ne_one (k : Type*) [Field k] [NumberField k
     (he : P.ramificationIdx ℤ ≠ 1) :
     p ∣ (discr k).natAbs * ∏ v ∈ S, absNorm v.asIdeal := by
   set 𝔭 : Ideal (𝓞 k) := P.under (𝓞 k)
-  have h𝔭 : 𝔭 ≠ ⊥ := fun h => hP (eq_bot_of_comap_eq_bot h)
+  have h𝔭 : 𝔭 ≠ ⊥ := fun h => hP (eq_bot_of_under_eq_bot h)
   have : 𝔭.LiesOver (span {(p : ℤ)}) := LiesOver.tower_bot P 𝔭 _
   let v : HeightOneSpectrum (𝓞 k) := ⟨𝔭, inferInstance, h𝔭⟩
   by_cases hv : v ∈ S
@@ -153,7 +153,7 @@ private lemma count_differentIdeal_le (L : Type*) [Field L] [NumberField L] (p :
 private lemma notMem_normalizedFactors_differentIdeal (L : Type*) [Field L] [NumberField L]
     (p : ℕ) [Fact p.Prime] (P : Ideal (𝓞 L)) [P.IsPrime] [P.LiesOver (span {(p : ℤ)})]
     (he : P.ramificationIdx ℤ = 1) : P ∉ normalizedFactors (differentIdeal ℤ (𝓞 L)) := by
-  simpa [he] using count_differentIdeal_le L p P
+  simpa [he, Nat.padicValNat_def] using count_differentIdeal_le L p P
 
 /-- The local bound `ord_𝔓 𝔇_L ≤ ([L : ℚ] + 1) · e(𝔓 | p)`. -/
 private lemma count_differentIdeal_le_mul (L : Type*) [Field L] [NumberField L] (p : ℕ)
@@ -161,7 +161,8 @@ private lemma count_differentIdeal_le_mul (L : Type*) [Field L] [NumberField L] 
     Multiset.count P (normalizedFactors (differentIdeal ℤ (𝓞 L))) ≤
       (Module.finrank ℚ L + 1) * P.ramificationIdx ℤ := by
   have hv : padicValNat p (P.ramificationIdx ℤ) ≤ Module.finrank ℚ L :=
-    (Nat.padicValNat_le_self _).trans (ramificationIdx_le_finrank L p P)
+    (Nat.padicValNat_def.trans_le (Nat.multiplicity_le_self _)).trans
+      (ramificationIdx_le_finrank L p P)
   calc _ ≤ _ := count_differentIdeal_le L p P
     _ ≤ P.ramificationIdx ℤ * Module.finrank ℚ L + P.ramificationIdx ℤ := by
       grw [Nat.sub_le, hv]

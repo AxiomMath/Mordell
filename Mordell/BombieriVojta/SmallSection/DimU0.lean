@@ -135,7 +135,6 @@ private theorem ord_genericCoord_add_eq_zero {X : Scheme.{u}} [IsIntegral X]
     (t : Γ(L, ⊤)) (ht : Z.genericPoint ∈ Stacks.NonvanishingOpen.nonvanishingOpen X L t) :
     X.ord (Stacks.Zeta.genericCoord X L s hs t) Z.genericPoint +
       orderOfVanishingMeromorphic X L s hs Z = 0 := by
-  have hx1 := PrimeDivisor.coheight_genericPoint Z
   have hgen := (Stacks.SectionProduct.mem_nonvanishingLocus_iff_generates L t
     Z.genericPoint).1 ht
   have ha0 := genericCoord_ne_zero L s hs ht
@@ -146,7 +145,7 @@ private theorem ord_genericCoord_add_eq_zero {X : Scheme.{u}} [IsIntegral X]
   obtain ⟨ϖ, hϖ⟩ := IsDiscreteValuationRing.exists_irreducible (X.presheaf.stalk Z.genericPoint)
   have hπ0 : algebraMap (X.presheaf.stalk Z.genericPoint) X.functionField ϖ ≠ 0 := by
     simpa using hϖ.ne_zero
-  have hπ1 := Stacks.BombieriStepanov.ord_algebraMap_irreducible hx1 hϖ
+  have hπ1 := Scheme.ord_algebraMap_irreducible hϖ
   set πK := algebraMap (X.presheaf.stalk Z.genericPoint) X.functionField ϖ with hπK
   set a := Stacks.Zeta.genericCoord X L s hs t with ha
   set b := a * πK⁻¹ with hb
@@ -913,8 +912,7 @@ private theorem isDomain_tensorProduct_of_isFractionRing {k A K : Type*} [Field 
   have hden : ∀ z : K ⊗[k] K, ∃ (s t : nonZeroDivisors A) (w : A ⊗[k] A),
       z * (algebraMap A K s ⊗ₜ algebraMap A K t) = ι w := by
     intro z
-    induction z using TensorProduct.induction_on with
-    | zero => exact ⟨1, 1, 0, by simp⟩
+    induction z using TensorProduct.inductionOn with
     | tmul a b =>
       obtain ⟨x, s, hs, rfl⟩ := IsFractionRing.div_surjective (A := A) a
       obtain ⟨y, t, ht, rfl⟩ := IsFractionRing.div_surjective (A := A) b
@@ -956,8 +954,7 @@ private theorem tensorProduct_coe_ext {R A B S F G : Type*} [CommSemiring R] [Ad
     [FunLike G (A ⊗[R] B) S] [AddMonoidHomClass F (A ⊗[R] B) S] [AddMonoidHomClass G (A ⊗[R] B) S]
     (f : F) (g : G) (h : ∀ a b, f (a ⊗ₜ b) = g (a ⊗ₜ b)) : ⇑f = ⇑g := by
   funext z
-  induction z using TensorProduct.induction_on with
-  | zero => simp
+  induction z using TensorProduct.inductionOn with
   | tmul a b => exact h a b
   | add x y hx hy => simp only [map_add, hx, hy]
 
@@ -1059,7 +1056,7 @@ private theorem ord_eq_neg_of_forall_ord_le (k : Type u) [Field k] {C : Scheme.{
     (hℓ0 ν) Q.1 Q.2
   rw [Finsupp.smul_apply, smul_eq_mul] at hlow
   -- a section `g` of `𝒪(NP)` not vanishing at `Q`
-  obtain ⟨g, hgL, hgv⟩ := SetLike.not_le_iff_exists.mp
+  obtain ⟨g, hgL, hgv⟩ := IsConcreteLE.not_le_iff_exists.mp
     (exists_mem_rrSpace_notMem_vanishingSpace f (closedDivisor ((N : ℤ) • P))
       (by rw [sum_closedDivisor_smul f P hPclosed hP]; omega) Q)
   have hg0 : g ≠ 0 := by rintro rfl; exact hgv (zero_mem _)

@@ -248,11 +248,6 @@ public lemma ord_algebraMap_stalk_nonneg (x : X) (r : X.presheaf.stalk x) :
     exact Ring.ordFrac_ge_one_of_ne_zero hr
   · simp [hx]
 
-/-- The order of the inverse: `Stacks.Chow.ord_inv_functionField` with the point first. -/
-public lemma ord_inv (x : X) {f : X.functionField} (hf : f ≠ 0) :
-    X.ord f⁻¹ x = -X.ord f x :=
-  Stacks.Chow.ord_inv_functionField hf x
-
 /-- The pull-back of a section `r` of `𝒪_Y`, read in the function field `k(X)`, is its pull-back
 to the generic point. -/
 public lemma germToFunctionField_app {Y : Scheme.{u}} (φ : X ⟶ Y) (V : Y.Opens)
@@ -294,7 +289,7 @@ public lemma ord_le_of_algebraMap_eq_mul_inv (x : X) {y z : X.functionField} (hy
     (hz : z ≠ 0) (r : X.presheaf.stalk x) (h : algebraMap _ X.functionField r = y * z⁻¹) :
     X.ord z x ≤ X.ord y x := by
   have := ord_algebraMap_stalk_nonneg x r
-  rw [h, Scheme.ord_mul hy (inv_ne_zero hz), ord_inv x hz] at this
+  rw [h, Scheme.ord_mul hy (inv_ne_zero hz), Scheme.ord_inv x z] at this
   omega
 
 /-- At a point of coheight one, a nonzero non-unit of the local ring has positive order. -/
@@ -393,12 +388,12 @@ public theorem comp_structureMap_of_toRationalMap_eq
     (hφ : φ.toRationalMap = projectionToProjectiveLine k f hg D hDcl N hN hD x hli
         hspan c) :
     φ ≫ (projectiveSpaceOver 1 (Spec (.of k)) ↘ Spec (.of k)) = f := by
-  let : C.Over (Spec (.of k)) := ⟨f⟩
   have h := isOver_projectionToProjectiveLine k f hg D hDcl N hN hD x hli
       hspan c
   rw [← hφ] at h
   rw [← cancel_epi C.topIso.hom]
-  exact (Scheme.PartialMap.isOver_toRationalMap_iff_of_isSeparated.mp h).comp_over
+  exact (Category.assoc _ _ _).symm.trans
+    (Scheme.PartialMap.isOver_toRationalMap_iff_of_isSeparated.mp h).over
 
 /-- A morphism inducing `π_c` is the point `(x₀ : x_c)` over the generic point of `C`. -/
 public theorem fromSpecStalk_comp_of_toRationalMap_eq
@@ -503,7 +498,7 @@ private lemma coe_preimage_chartP1_zero
     have hrn : ¬IsUnit r := fun hu => not_isUnit_germ_ratioSection _ (φ Q) hy1 hy
       ((isUnit_map_iff (φ.stalkMap Q).hom _).mp hu)
     have hpos := ord_pos_of_not_isUnit hcoQ hr0 hrn
-    rw [hrat, Scheme.ord_mul (hx' 0) (inv_ne_zero (hx' 1)), ord_inv Q (hx' 1)] at hpos
+    rw [hrat, Scheme.ord_mul (hx' 0) (inv_ne_zero (hx' 1)), Scheme.ord_inv Q (x' 1)] at hpos
     change 0 < C.ord (x 0) Q + -C.ord (x c.succ) Q at hpos
     omega
 

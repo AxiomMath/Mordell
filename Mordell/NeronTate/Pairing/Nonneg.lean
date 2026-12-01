@@ -81,7 +81,7 @@ private theorem isAmpleClass_comm_one_tmul {X : Scheme.{u}}
     exact congrArg (· ⊗ₜ[ℤ] (1 : ℚ)) hc.symm⟩
 
 /-- A prime divisor is the unique radical ideal sheaf with its support. -/
-private theorem idealSheaf_eq_of_support_eq {X : Scheme.{u}} (Z : Stacks.Divisors.PrimeDivisor X)
+private theorem idealSheaf_eq_of_support_eq {X : Scheme.{u}} (Z : AlgebraicGeometry.PrimeDivisor X)
     {D : X.IdealSheafData} (hrad : D.radical = D) (h : Z.support = (D.support : Set X)) :
     Z.idealSheaf = D := by
   have := Z.integral

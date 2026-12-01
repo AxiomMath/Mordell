@@ -351,12 +351,12 @@ private lemma exists_isHeightOfClass_height {k : Type u} [Field k] [Algebra ℚ 
     ((X.picardClass_eq_iff _ _ _ _).2
       ⟨(Stacks.PowerFamilyBridge.tensorPowerModuleIso X L e').symm⟩).trans
       (Stacks.SheafOfModules.picardClass_schemeTensorPower X L hL e')
-  have hcl : embeddingClass f (FreeAbelianGroup.of ⟨n, φ⟩) = e' • X.picardClass L hL := by
+  have hcl : embeddingClass f (FreeAddCommGroup.of ⟨n, φ⟩) = e' • X.picardClass L hL := by
     rw [embeddingClass_apply_of_eq_picardClass, ← hpow]
     exact (X.picardClass_eq_iff _ _ _ _).2 ⟨ι.symm⟩
   have hm : (((e * e').toNat : ℕ) : ℤ) = e * e' := Int.toNat_of_nonneg (by positivity)
   refine ⟨(e * e').toNat, n, φ, Int.lt_toNat.2 (by positivity),
-    (e * e').toNat, FreeAbelianGroup.of ⟨n, φ⟩, Int.lt_toNat.2 (by positivity), ?_, 0,
+    (e * e').toNat, FreeAddCommGroup.of ⟨n, φ⟩, Int.lt_toNat.2 (by positivity), ?_, 0,
       fun x => by simp [EmbeddingGroup.height]⟩
   rw [hcl, ← natCast_zsmul, hm, mul_comm, mul_smul, hec, TensorProduct.smul_tmul']
 

@@ -44,8 +44,8 @@ private lemma finrank_span_row_add_finrank_ker {K ι κ : Type*} [Field K] [Fint
     finrank K (Submodule.span K (Set.range A)) + finrank K (LinearMap.ker A.mulVecLin) =
       Fintype.card ι := by
   rw [← Module.finrank_fintype_fun_eq_card K,
-    ← LinearMap.finrank_range_add_finrank_ker A.mulVecLin]
-  exact congrArg (· + _) A.rank_eq_finrank_span_row.symm
+    ← LinearMap.finrank_range_add_finrank_ker A.mulVecLin, finrank_range_mulVecLin]
+  exact congrArg (· + _) A.finrank_span_range_row
 
 /-- The rank-form bound `r/(N-r) X + c N/(N-r)` is at most `N/S (X + c)` once `S ≤ N - r`. -/
 private lemma div_sub_mul_add_le {N r S X c : ℝ} (hS : 0 < S) (hSr : S ≤ N - r) (hr : 0 ≤ r)

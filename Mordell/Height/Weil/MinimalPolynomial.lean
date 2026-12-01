@@ -182,7 +182,7 @@ private theorem finsum_posLog_vectorAbv_esymm_le {n : ℕ} (β : Fin n → L) :
       fun r : Fin n => ∑ t ∈ powersetCard ((r : ℕ) + 1) (univ : Finset (Fin n)), t.prod β) :=
     hg.subset fun w hw h =>
       hw (le_antisymm (h ▸ posLog_vectorAbv_esymm_le w β) Real.posLog_nonneg)
-  refine (finsum_le_finsum' hf hg fun w => posLog_vectorAbv_esymm_le w β).trans_eq ?_
+  refine (finsum_le_finsum hf hg fun w => posLog_vectorAbv_esymm_le w β).trans_eq ?_
   rw [finsum_add_distrib (hasFiniteSupport_archimedeanIndicator_mul _) hsum,
     NumberFieldPlace.finsum_archimedeanIndicator_mul_log_normalizedAbv_intCast
       (one_le_pow₀ (by norm_num)),

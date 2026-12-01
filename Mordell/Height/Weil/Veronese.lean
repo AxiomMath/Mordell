@@ -78,7 +78,7 @@ public theorem weilHeight_veroneseMap {K : Type*} [Field K] [Algebra ℚ K]
     weilHeight (veroneseMap K e he x) = e * weilHeight x := by
   classical
   obtain ⟨r, hr, rfl⟩ : ∃ r hr, x = Projectivization.mk K r hr :=
-    ⟨x.rep, x.rep_nonzero, x.mk_rep.symm⟩
+    ⟨x.rep, x.rep_ne_zero, x.mk_rep.symm⟩
   obtain ⟨j, hj⟩ := Function.ne_iff.mp hr
   have : Nonempty ι := ⟨j⟩
   let F : IntermediateField ℚ K := IntermediateField.adjoin ℚ (Set.range r)

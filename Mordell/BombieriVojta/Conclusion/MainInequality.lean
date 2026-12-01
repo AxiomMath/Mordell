@@ -87,6 +87,13 @@ namespace Faltings.BombieriRoth
 
 open CategoryTheory CategoryTheory.Limits AlgebraicGeometry IsLocalRing BombieriSiegel
 
+/- The `AddCommGroup` instance of a scheme's Picard group needs `HasWeakSheafify` and
+`WEqualsLocallyBijective` on its site of opens; without these shortcuts, instance search rebuilds
+them through Mathlib's plus construction at every use. -/
+attribute [local instance high]
+  CategoryTheory.GrothendieckTopology.hasSheafify_addCommGrpCat_diagonal
+  CategoryTheory.GrothendieckTopology.wEqualsLocallyBijective_addCommGrpCat_diagonal
+
 /-- The arithmetic of the main inequality: the lower bound of Bombieri's Lemma 6 and the upper
 bound of his Lemma 2 for the same value `hV` of the Vojta height, with the bound on `h(𝓕)`,
 give the main inequality once the lower-order terms are absorbed into
@@ -863,8 +870,10 @@ public theorem exists_neg_le_neronPairing_of_isAdmissiblePair {k : Type u} [Fiel
   have hd₁' : (1 : ℝ) ≤ d₁ := by exact_mod_cast (show 1 ≤ d₁ by omega)
   have hdd₁ : (d : ℝ) ≤ d₁ := by
     have h21 : (d₂ : ℝ) ≤ d₁ := by exact_mod_cast hd21
-    nlinarith [mul_nonneg (by linarith : (0 : ℝ) ≤ g - 1) (sq_nonneg (d : ℝ)),
-      mul_le_mul_of_nonneg_left h21 (Nat.cast_nonneg (α := ℝ) d₁)]
+    refine (lt_of_pow_lt_pow_left₀ 2 (Nat.cast_nonneg _) ?_).le
+    calc (d : ℝ) ^ 2 ≤ g * d ^ 2 := le_mul_of_one_le_left (sq_nonneg _) (one_le_two.trans hg2)
+      _ < d₁ * d₂ := hlo
+      _ ≤ d₁ ^ 2 := (mul_le_mul_of_nonneg_left h21 (Nat.cast_nonneg _)).trans_eq (sq _).symm
   have hδ₁le : (δ₁ : ℝ) ≤ d₁ + sB * d := by
     exact_mod_cast (Nat.le_mul_of_pos_left δ₁ (by omega : 0 < N)).trans_eq hδ₁
   have hδ₂le : (δ₂ : ℝ) ≤ d₂ + sB * d := by

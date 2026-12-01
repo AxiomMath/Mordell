@@ -52,7 +52,7 @@ the image of `C^{g-1}` under the `k`-morphism
 `(Q₁, …, Q_{g-1}) ↦ j(Q₁) + ⋯ + j(Q_{g-1})`, as a subset of the underlying space of `J`
 (which determines its reduced structure). -/
 @[expose, faltings "def_nt_theta_divisor"]
-public def thetaDivisor (X : CurveWithDegreeOneDivisor k) (A : Jacobian k X.f)
+public noncomputable def thetaDivisor (X : CurveWithDegreeOneDivisor k) (A : Jacobian k X.f)
     (_hg : 1 ≤ genus X.f) (j : Over.mk X.f ⟶ A.J) (_hj : IsAbelJacobiMap X A j) :
     Set A.J.left :=
   Set.range (List.ofFn fun i : Fin (genus X.f - 1) =>

@@ -56,7 +56,7 @@ namespace Faltings.CurveWithDegreeOneDivisor
 variable {k : Type u} [Field k]
 
 /-- A multilinear form in two variables, as a bilinear map. -/
-@[expose] public def toBilin {G : Type*} [AddCommGroup G] (I : MultilinearMap ℤ (fun _ : Fin 2 => G) ℤ) :
+public def toBilin {G : Type*} [AddCommGroup G] (I : (Fin 2 → G) →ₘₗ[ℤ] ℤ) :
     G →ₗ[ℤ] G →ₗ[ℤ] ℤ :=
   LinearMap.mk₂ ℤ (fun x y => I ![x, y]) (fun _ _ _ => I.cons_add _ _ _)
     (fun _ _ _ => I.cons_smul _ _ _) (fun a _ _ => (I.curryLeft a).cons_add _ _ _)

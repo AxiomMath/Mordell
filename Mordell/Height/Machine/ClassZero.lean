@@ -44,9 +44,9 @@ universe u
 namespace Faltings
 
 /-- Every element of a free abelian group is a difference of two sums of generators. -/
-public theorem exists_eq_sum_sub_sum {α : Type*} (γ : FreeAbelianGroup α) :
-    ∃ l₁ l₂ : List α, γ = (l₁.map FreeAbelianGroup.of).sum - (l₂.map FreeAbelianGroup.of).sum := by
-  induction γ using FreeAbelianGroup.induction_on with
+public theorem exists_eq_sum_sub_sum {α : Type*} (γ : FreeAddCommGroup α) :
+    ∃ l₁ l₂ : List α, γ = (l₁.map FreeAddCommGroup.of).sum - (l₂.map FreeAddCommGroup.of).sum := by
+  induction γ using FreeAddCommGroup.induction_on with
   | zero => exact ⟨[], [], by simp⟩
   | of x => exact ⟨[x], [], by simp⟩
   | neg x => exact ⟨[], [x], by simp⟩
@@ -57,15 +57,15 @@ public theorem exists_eq_sum_sub_sum {α : Type*} (γ : FreeAbelianGroup α) :
 
 /-- Every element of a free abelian group is a difference of two sums of generators that both
 begin with a prescribed generator `e`. -/
-public theorem exists_eq_sum_cons_sub_sum_cons {α : Type*} (e : α) (γ : FreeAbelianGroup α) :
-    ∃ l₁ l₂ : List α, γ = ((e :: l₁).map FreeAbelianGroup.of).sum -
-      ((e :: l₂).map FreeAbelianGroup.of).sum := by
+public theorem exists_eq_sum_cons_sub_sum_cons {α : Type*} (e : α) (γ : FreeAddCommGroup α) :
+    ∃ l₁ l₂ : List α, γ = ((e :: l₁).map FreeAddCommGroup.of).sum -
+      ((e :: l₂).map FreeAddCommGroup.of).sum := by
   obtain ⟨l₁, l₂, rfl⟩ := exists_eq_sum_sub_sum γ
   exact ⟨l₁, l₂, by simp only [List.map_cons, List.sum_cons]; abel⟩
 
 /-- The comparison `φ^* L ≅ φ^* L` between the ringed-space pullback (in which Picard classes
 are stated) and the pullback of sheaves of modules on schemes. -/
-@[expose] public noncomputable def modulePullbackIsoPullback {X Y : Scheme.{u}} (φ : X ⟶ Y)
+public noncomputable def modulePullbackIsoPullback {X Y : Scheme.{u}} (φ : X ⟶ Y)
     (L : Y.Modules) :
     (RingedSpaceModuleAdjunction.modulePullback φ.toLRSHom.toShHom).obj L ≅
       (Scheme.Modules.pullback φ).obj L :=
@@ -81,11 +81,11 @@ variable {k : Type u} [Field k] {X : Scheme.{u}} {f : X ⟶ Spec (.of k)}
 public theorem exists_projectiveEmbedding_of_list [Algebra ℚ k] [Algebra.IsAlgebraic ℚ k]
     (e : Σ n : ℕ, ProjectiveEmbedding f n) (l : List (Σ n : ℕ, ProjectiveEmbedding f n)) :
     ∃ (N : ℕ) (Φ : ProjectiveEmbedding f N),
-      Φ.height = EmbeddingGroup.height f (((e :: l).map FreeAbelianGroup.of).sum) ∧
-      embeddingClass f (FreeAbelianGroup.of ⟨N, Φ⟩) =
-        embeddingClass f (((e :: l).map FreeAbelianGroup.of).sum) := by
-  have hsum : ∑ i : Fin (e :: l).length, 1 • FreeAbelianGroup.of ((e :: l).get i) =
-      ((e :: l).map FreeAbelianGroup.of).sum := by
+      Φ.height = EmbeddingGroup.height f (((e :: l).map FreeAddCommGroup.of).sum) ∧
+      embeddingClass f (FreeAddCommGroup.of ⟨N, Φ⟩) =
+        embeddingClass f (((e :: l).map FreeAddCommGroup.of).sum) := by
+  have hsum : ∑ i : Fin (e :: l).length, 1 • FreeAddCommGroup.of ((e :: l).get i) =
+      ((e :: l).map FreeAddCommGroup.of).sum := by
     simp only [one_smul, List.get_eq_getElem]
     exact Fin.sum_univ_fun_getElem _ _
   have : Nonempty (Fin (e :: l).length) := ⟨⟨0, by simp⟩⟩
@@ -96,13 +96,13 @@ public theorem exists_projectiveEmbedding_of_list [Algebra ℚ k] [Algebra.IsAlg
 /-- Two projective embeddings with the same class have isomorphic pullbacks of `𝒪(1)`. -/
 public theorem nonempty_pullback_iso_of_embeddingClass_eq {N M : ℕ}
     (Φ : ProjectiveEmbedding f N) (Ψ : ProjectiveEmbedding f M)
-    (h : embeddingClass f (FreeAbelianGroup.of ⟨N, Φ⟩) =
-      embeddingClass f (FreeAbelianGroup.of ⟨M, Ψ⟩)) :
+    (h : embeddingClass f (FreeAddCommGroup.of ⟨N, Φ⟩) =
+      embeddingClass f (FreeAddCommGroup.of ⟨M, Ψ⟩)) :
     Nonempty ((Scheme.Modules.pullback Φ.hom).obj
         (Stacks.AmpleProjectiveImmersion.projectiveSpaceTwistingSheaf N (Spec (.of k))) ≅
       (Scheme.Modules.pullback Ψ.hom).obj
         (Stacks.AmpleProjectiveImmersion.projectiveSpaceTwistingSheaf M (Spec (.of k)))) := by
-  simp only [embeddingClass, FreeAbelianGroup.lift_apply_of] at h
+  simp only [embeddingClass, FreeAddCommGroup.lift_apply_of] at h
   obtain ⟨α⟩ := (Stacks.SheafOfModules.picardClass_eq_iff X.presheaf X.ringCatIsSheaf _ _ _ _).1 h
   exact ⟨(modulePullbackIsoPullback _ _).symm ≪≫ α ≪≫ modulePullbackIsoPullback _ _⟩
 
@@ -111,8 +111,8 @@ public theorem nonempty_pullback_iso_of_embeddingClass_eq {N M : ℕ}
 public theorem exists_abs_height_sub_height_le_of_embeddingClass_eq [Algebra ℚ k]
     [Algebra.IsAlgebraic ℚ k] {N M : ℕ}
     (Φ : ProjectiveEmbedding f N) (Ψ : ProjectiveEmbedding f M)
-    (h : embeddingClass f (FreeAbelianGroup.of ⟨N, Φ⟩) =
-      embeddingClass f (FreeAbelianGroup.of ⟨M, Ψ⟩)) :
+    (h : embeddingClass f (FreeAddCommGroup.of ⟨N, Φ⟩) =
+      embeddingClass f (FreeAddCommGroup.of ⟨M, Ψ⟩)) :
     ∃ C : ℝ, ∀ p, |Φ.height p - Ψ.height p| ≤ C := by
   obtain ⟨α⟩ := nonempty_pullback_iso_of_embeddingClass_eq Φ Ψ h
   obtain ⟨C, hC⟩ :=

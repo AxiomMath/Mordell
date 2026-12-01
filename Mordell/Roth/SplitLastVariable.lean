@@ -129,8 +129,8 @@ public theorem exists_sum_rename_mul_aeval_eq {K : Type*} [Field K] [NumberField
   refine ⟨s, v ∘ σ, fun j => ∑ e : Fin _, Polynomial.monomial (e : ℕ) (a e j), hs.trans (hP_deg _),
     hli, Fintype.linearIndependent_iff.mpr fun g hg k => ?_,
     fun j i => (hv_deg _ _).trans (hP_deg _), fun j => ?_, ?_⟩
-  · simpa [Polynomial.finsetSum_coeff, Polynomial.coeff_monomial, Fin.val_inj, hδ] using
-      congrArg (Polynomial.coeff · (σ k : ℕ)) hg
+  · simpa [Polynomial.finsetSum_coeff, Finsupp.single_apply, Fin.val_inj, hδ] using
+      congrArg (fun q : Polynomial K => q.coeff (σ k : ℕ)) hg
   · exact Polynomial.natDegree_sum_le_of_forall_le _ _ fun e _ =>
       (Polynomial.natDegree_monomial_le _).trans ((Fin.is_le e).trans (hP_deg _))
   · refine hPv.trans ?_

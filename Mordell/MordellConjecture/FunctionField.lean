@@ -58,7 +58,7 @@ public theorem finite_setOf_place_isDegreeOne {K F : Type*} [Field K] [NumberFie
     have := (finite_setOf_comp_eq_id_of_two_le_genus K M.f
       ((FunctionField.SmoothProjectiveModel.genus_f_eq_genus K F M).symm ▸ h)).to_subtype
     exact Set.finite_coe_iff.mp (e.finite_iff.mpr this)
-  · convert Set.finite_empty
+  · convert Set.finite_empty using 1
     ext v
     simpa [Place.IsDegreeOne] using Place.rank_residueField_ne_one hK v
 

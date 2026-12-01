@@ -856,7 +856,7 @@ private lemma finsum_posLog_shiftPoly_add_le {k : Type*} [Field k] [NumberField 
       ∑ᶠ v, (Faltings.NumberField.localWeight K v * Real.log M +
         log⁺ (⨆ t, normalizedAbs v ((algebraMap k K ∘ y₀) t)) + N * log⁺ (normalizedAbs v c) +
           log⁺ (normalizedAbs v a⁻¹)) := by
-    refine finsum_le_finsum' (hfp.add hfa) (((hfκM.add hf0).add hfNc).add hfa) fun v => ?_
+    refine finsum_le_finsum (hfp.add hfa) (((hfκM.add hf0).add hfNc).add hfa) fun v => ?_
     linarith [hpt v]
   have hR : ∑ᶠ v, (Faltings.NumberField.localWeight K v * Real.log M +
         log⁺ (⨆ t, normalizedAbs v ((algebraMap k K ∘ y₀) t)) + N * log⁺ (normalizedAbs v c) +
@@ -1030,7 +1030,7 @@ private lemma lcm_map_eq [DecidableEq k] [DecidableEq K] (φ : k →+* K) (p q :
     rw [← Polynomial.map_mul, ← Polynomial.map_mul]
     obtain ⟨u, hu⟩ := h2
     refine ⟨(Units.map (Polynomial.mapRingHom φ).toMonoidHom u), ?_⟩
-    simp only [Units.coe_map, RingHom.toMonoidHom_eq_coe, MonoidHom.coe_coe, coe_mapRingHom]
+    simp only [Units.coe_map, RingHom.toMonoidHom_eq_coe, MonoidHom.coe_ofClass, coe_mapRingHom]
     rw [← Polynomial.map_mul, hu]
   have h4 := h1.trans h3.symm
   have h5 : Associated (lcm (p.map φ) (q.map φ)) ((lcm p q).map φ) :=
@@ -1136,7 +1136,7 @@ private lemma eq_sum_basis_mul_map {ι : Type*} [Fintype ι] (b : Module.Basis �
     P = ∑ r, C (b r) * (∑ j ∈ P.support, monomial j (b.repr (P.coeff j) r)).map
       (algebraMap k K) := by
   ext j
-  simp only [finsetSum_coeff, coeff_C_mul, coeff_map, coeff_monomial]
+  simp only [finsetSum_coeff, coeff_C_mul, coeff_map, coeff_monomial_apply]
   by_cases hj : j ∈ P.support
   · simp only [Finset.sum_ite_eq', ite_eq_left hj]
     conv_lhs => rw [← b.sum_repr (P.coeff j)]
@@ -1664,7 +1664,7 @@ private lemma finsum_iSup_le_partOne (hinj : Function.Injective (algebraMap R F'
     by_cases hfin : HasFiniteSupport fun v => ⨆ p : iStar.Partition, (p.parts.map fun i =>
         ⨆ ν, Real.log (normalizedAbs v (PowerSeries.constantCoeff
           (Faltings.PowerSeries.dividedDerivative K i (E (ξ v ν)))))).sum
-    · exact finsum_le_finsum' hfin hTfin hloc
+    · exact finsum_le_finsum hfin hTfin hloc
     · rw [finsum_of_infinite_support hfin]
       exact finsum_nonneg fun v => mul_nonneg (Nat.cast_nonneg _) (hT0 v)
   refine hsum.trans (mul_le_mul_of_nonneg_left ?_ (Nat.cast_nonneg _))
@@ -1741,7 +1741,7 @@ public lemma eq_zero_of_sum_algebraMap_mul_eq_zero {k K F F' : Type*} [Field k] 
       rw [this]
       exact β.toRingHom.injective
     have : Algebra.IsIntegral F (F ⊗[k] K) := Algebra.IsIntegral.of_finite F _
-    exact (RingHom.injective_iff_ker_eq_bot _).2 (Ideal.eq_bot_of_comap_eq_bot hI)
+    exact (RingHom.injective_iff_ker_eq_bot _).2 (Ideal.eq_bot_of_under_eq_bot hI)
   have h0 : ∑ r, f r ⊗ₜ[k] b r = 0 := by
     apply hinj
     rw [map_sum, map_zero, ← h]

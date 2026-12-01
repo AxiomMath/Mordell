@@ -190,7 +190,7 @@ private lemma isFlasque_rationalFunctionSheaf (K : Type u) [Field K]
   refine ⟨fun {U V} i => (AddCommGrpCat.epi_iff_surjective _).2 fun t => ?_⟩
   refine ⟨fun _ => if hV : Nonempty V.unop then t ⟨hV⟩ else 0, ?_⟩
   funext ⟨hV⟩
-  exact dif_pos hV
+  exact dite_eq_left hV
 
 /-- The sheaf of rational functions `𝒦_C` on a curve `C` over `K` (the presheaf
 `rationalFunctionPresheaf K f`, a sheaf by `isSheaf_rationalFunctionPresheaf`) has no higher
@@ -285,7 +285,7 @@ private def stalkAddEquiv : (presheafAb K f).stalk x ≃+ C.functionField where
   invFun v := (presheafAb K f).germ ⊤ x (by simp)
     (show PLift (Nonempty (⊤ : C.Opens)) → C.functionField from fun _ ↦ v)
   left_inv t := by
-    obtain ⟨U, hx, s, rfl⟩ := (presheafAb K f).germ_exist t
+    obtain ⟨U, hx, s, rfl⟩ := (presheafAb K f).exists_germ_eq t
     rw [stalkEval_germ]
     exact ((presheafAb K f).germ_res_apply (homOfLE le_top) x hx _).symm.trans (by congr 1)
   right_inv _ := stalkEval_germ K f x ⊤ (by simp) _

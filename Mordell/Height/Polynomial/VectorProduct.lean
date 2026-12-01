@@ -173,7 +173,7 @@ private theorem sumLocalHeight_le_of_vectorAbv_le {κ ι : Type*} [Finite κ] [F
   calc ∑ᶠ w : NumberFieldPlace F, w.localHeight x
       ≤ ∑ᶠ w : NumberFieldPlace F, (∑ j, w.localHeight (y j) +
           d * ((w.archimedeanIndicator : ℝ) * Real.log (w.normalizedAbv 2))) :=
-        finsum_le_finsum' (NumberFieldPlace.finite_support_localHeight hx)
+        finsum_le_finsum (NumberFieldPlace.finite_support_localHeight hx)
           ((hfs.union hf2).subset (Function.support_add _ _)) hloc
     _ = _ := by
         rw [finsum_add_distrib hfs hf2, finsum_sum_comm _ _ fun j _ => hfj j, ← mul_finsum, h2]
