@@ -7,6 +7,7 @@ public import StacksFrontier.AlgebraicGeometry.SectionProduct.Tensor
 public import StacksFrontier.AlgebraicGeometry.NormInvertible.PullbackGenerator
 public import StacksFrontier.Topology.Sheaves.Cohomology.Torsors.TensorOfGeneratorTorsors
 public import StacksFrontier.AlgebraicGeometry.ProjEulerSequence.StructureMorphism
+import StacksFrontier.AlgebraicGeometry.SectionRingProjTheta.TwistRemarkSections
 
 /-!
 # The formula `G_{ijj'} = F_i(ξ_j, ξ'_{j'})`
@@ -57,12 +58,29 @@ open TripleGenerator
 
 attribute [local instance] Stacks.SheafInternalHom.schemeMonoidalCategory
 
+/-- The identification `tensorSheafIsoTensorObj` of the tensor product sheaf with the monoidal
+product is the inverse of `Stacks.SheafOfModules.tensorObjIso`. -/
+private lemma tensorSheafIsoTensorObj_hom_eq {X : Scheme.{u}} (A B : X.Modules) :
+    (Stacks.SectionTensorFormula.tensorSheafIsoTensorObj X.presheaf
+        (Stacks.SheafInternalHom.isSheaf_structureRingPresheaf X) A B).hom =
+      (Stacks.SheafOfModules.tensorObjIso X.presheaf
+        (Stacks.SheafInternalHom.isSheaf_structureRingPresheaf X) A B).inv :=
+  (Stacks.SheafOfModules.tensorObjIso_inv_eq X.presheaf
+    (Stacks.SheafInternalHom.isSheaf_structureRingPresheaf X) A B).symm
+
 open Stacks.SectionTensorFormula in
-private lemma tensorSection_tensorHom {X : Scheme.{u}} {A A' B B' : X.Modules} (f : A ⟶ A')
-    (g : B ⟶ B') {U : X.Opens} (a : Γ(A, U)) (b : Γ(B, U)) :
-    (f ⊗ₘ g).app U (tensorSection A B a b) = tensorSection A' B' (f.app U a) (g.app U b) :=
-  Stacks.SheafOfModules.tensorSectionsAt_localizedTensorHom X.presheaf
-    (Stacks.SheafInternalHom.isSheaf_structureRingPresheaf X) f g (op U) a b
+/-- The section of `A ⊗ B` that `Stacks.SheafOfModules.tensorObjIso` carries to the section
+`tensorSectionsAt` of a pair of sections is their product `tensorSection`. -/
+private lemma tensorObjIso_inv_tensorSectionsAt {X : Scheme.{u}} (A B : X.Modules) {U : X.Opens}
+    (a : Γ(A, U)) (b : Γ(B, U)) :
+    (Stacks.SheafOfModules.tensorObjIso X.presheaf
+        (Stacks.SheafInternalHom.isSheaf_structureRingPresheaf X) A B).inv.val.app (op U)
+        (Stacks.SheafOfModules.tensorSectionsAt X.presheaf
+          (Stacks.SheafInternalHom.isSheaf_structureRingPresheaf X) (op U) A B a b) =
+      tensorSection A B a b := by
+  rw [← tensorSheafIsoTensorObj_hom_eq A B, Stacks.SheafOfModules.tensorSectionsAt_eq X.presheaf
+    (Stacks.SheafInternalHom.isSheaf_structureRingPresheaf X) (op U) A B a b]
+  exact Stacks.SectionRingProjTheta.tensorSheafIsoTensorObj_hom_toTensorSheafSection A B U a b
 
 open Stacks.SectionTensorFormula in
 private lemma tensorSection_associator {X : Scheme.{u}} (A B C : X.Modules) {U : X.Opens}
@@ -79,7 +97,11 @@ private lemma tensorSection_associator {X : Scheme.{u}} (A B C : X.Modules) {U :
       (Stacks.SheafInternalHom.isSheaf_structureRingPresheaf X) (op U) B C b c)
   have h3 := Stacks.SheafOfModules.tensorSectionsAt_sheafInternalHomAssociator X.presheaf
     (Stacks.SheafInternalHom.isSheaf_structureRingPresheaf X) A B C (op U) a b c
-  rwa [h1, h2] at h3
+  rw [h1, h2] at h3
+  rw [← tensorObjIso_inv_tensorSectionsAt (A ⊗ B) C (tensorSection A B a b) c,
+    ← tensorObjIso_inv_tensorSectionsAt A (B ⊗ C) a (tensorSection B C b c),
+    ← tensorObjIso_inv_tensorSectionsAt A B a b, ← tensorObjIso_inv_tensorSectionsAt B C b c]
+  exact h3
 
 private lemma sheafifyUnitIso_unitSection {X : Scheme.{u}} :
     (Stacks.SheafOfModules.sheafifyUnitIso X.presheaf
@@ -114,14 +136,17 @@ private lemma globalSection_tensorHom {X : Scheme.{u}} (A B : X.Modules) (a : Γ
       = ((e A).symm a ⊗ₘ (e B).symm b).app ⊤ ((λ_ (𝟙_ X.Modules)).inv.app ⊤
           (e (𝟙_ X.Modules) (𝟙 _))) := rfl
     _ = ((e A).symm a ⊗ₘ (e B).symm b).app ⊤ (tensorSection _ _ (e (𝟙_ X.Modules) (𝟙 _))
-          (e (𝟙_ X.Modules) (𝟙 _))) := congrArg _ h1
-    _ = tensorSection A B a b := by rw [tensorSection_tensorHom, hA, hB]
+          (e (𝟙_ X.Modules) (𝟙 _))) :=
+        congrArg _ (h1.trans (tensorObjIso_inv_tensorSectionsAt (𝟙_ X.Modules) (𝟙_ X.Modules)
+          (e (𝟙_ X.Modules) (𝟙 _)) (e (𝟙_ X.Modules) (𝟙 _))))
+    _ = tensorSection A B a b := by
+      rw [Stacks.SectionRingProjTheta.tensorSection_tensorHom, hA, hB]
 
 open Stacks.SectionTensorFormula in
 private lemma tensorSection_whiskerLeft {X : Scheme.{u}} (A : X.Modules) {B B' : X.Modules}
     (g : B ⟶ B') {U : X.Opens} (a : Γ(A, U)) (b : Γ(B, U)) :
     (A ◁ g).app U (tensorSection A B a b) = tensorSection A B' a (g.app U b) := by
-  rw [← MonoidalCategory.id_tensorHom, tensorSection_tensorHom]
+  rw [← MonoidalCategory.id_tensorHom, Stacks.SectionRingProjTheta.tensorSection_tensorHom]
   rfl
 
 open Stacks.SectionTensorFormula in
@@ -152,7 +177,8 @@ private lemma pullbackTensorMonoidalIso_inv_tensorSection {X Y : Scheme.{u}} (f 
   have e0 : ∀ (Z : Scheme.{u}) (C D : Z.Modules),
       Stacks.AmplePullbackPart1.tensorIsoTensorModules Z C D =
         Stacks.SheafOfModules.tensorObjIso Z.presheaf
-          (Stacks.SheafInternalHom.isSheaf_structureRingPresheaf Z) C D := fun _ _ _ => Iso.ext rfl
+          (Stacks.SheafInternalHom.isSheaf_structureRingPresheaf Z) C D :=
+    Stacks.TensorSheafSpellingIso.tensorIsoTensorModules_eq
   have e1 : (Stacks.VeryAmpleFixedTwist.pullbackTensorMonoidalIso f A B).inv =
       (Stacks.AmplePullbackPart1.tensorIsoTensorModules X _ _).hom ≫
         (Stacks.RelativeVeryAmple.pullbackTensorModulesIso f A B).inv ≫
@@ -163,7 +189,9 @@ private lemma pullbackTensorMonoidalIso_inv_tensorSection {X Y : Scheme.{u}} (f 
       (tensorSection _ _ (pullbackUnitApp f a) (pullbackUnitApp f b)) =
       Stacks.SheafOfModules.tensorSectionsAt X.presheaf
         (Stacks.SheafInternalHom.isSheaf_structureRingPresheaf X) (op (f ⁻¹ᵁ U)) _ _
-        (pullbackUnitApp f a) (pullbackUnitApp f b) := h1
+        (pullbackUnitApp f a) (pullbackUnitApp f b) := by
+    rw [e0, ← tensorObjIso_inv_tensorSectionsAt]
+    exact h1
   have k : Scheme.Modules.Hom.app ((Scheme.Modules.pullback f).map
       (Stacks.SheafOfModules.tensorObjIso Y.presheaf
         (Stacks.SheafInternalHom.isSheaf_structureRingPresheaf Y) A B).inv) (f ⁻¹ᵁ U)
@@ -172,7 +200,7 @@ private lemma pullbackTensorMonoidalIso_inv_tensorSection {X Y : Scheme.{u}} (f 
         ((Scheme.Modules.pullback f).obj A) ((Scheme.Modules.pullback f).obj B)).hom (f ⁻¹ᵁ U)
         (tensorSection _ _ (pullbackUnitApp f a) (pullbackUnitApp f b)))) =
           pullbackUnitApp f (tensorSection A B a b) := by
-    rw [h1']
+    rw [h1', ← tensorObjIso_inv_tensorSectionsAt A B a b]
     erw [← h2, h3]
     exact h4
   rw [e1, e0 Y]
@@ -279,6 +307,23 @@ private lemma eqToHom_projTwist_val (r : ℕ) {a b : ℤ} (h : a = b)
   rfl
 
 open Stacks.SectionTensorFormula in
+/-- The comparison `tensorIsoTensorModules` of the monoidal product with the tensor product sheaf
+carries the product of two sections to the section of their pure tensor. -/
+private lemma tensorIsoTensorModules_hom_tensorSection {Y : Scheme.{u}} (A B : Y.Modules)
+    {U : Y.Opens} (a : Γ(A, U)) (b : Γ(B, U)) :
+    Scheme.Modules.Hom.app (Stacks.AmplePullbackPart1.tensorIsoTensorModules Y A B).hom U
+      (tensorSection A B a b) =
+      Stacks.SheafOfModules.TensorStalkRingedSpace.toTensorSheafSection Y.toRingedSpace A B
+        (op U) (a ⊗ₜ b) := by
+  rw [Stacks.TensorSheafSpellingIso.tensorIsoTensorModules_eq,
+    ← tensorObjIso_inv_tensorSectionsAt A B a b]
+  exact (Stacks.SheafOfModules.hom_val_app_inv_val_app
+    (Stacks.SheafOfModules.tensorObjIso Y.presheaf
+      (Stacks.SheafInternalHom.isSheaf_structureRingPresheaf Y) A B) (op U) _).trans
+    (Stacks.SheafOfModules.tensorSectionsAt_eq Y.presheaf
+      (Stacks.SheafInternalHom.isSheaf_structureRingPresheaf Y) (op U) A B a b)
+
+open Stacks.SectionTensorFormula in
 /-- The multiplication `𝒪(-d) ⊗ 𝒪(d) ⟶ 𝒪(0)` carries `T_i ^ (-d) ⊗ T_i ^ d` to `T_i ^ 0` on the
 chart `D₊(T_i)` of the integral model. -/
 private lemma twistMul_genI (m d : ℕ) (i : Fin (m + 1))
@@ -293,29 +338,13 @@ private lemma twistMul_genI (m d : ℕ) (i : Fin (m + 1))
           (ProjectiveSpectrum.Proj.degreeSection (projGrading.{u} m) d
             ⟨MvPolynomial.X i ^ d, MvPolynomial.isHomogeneous_X_pow i d⟩))) =
       genI m 0 i := by
-  have h1 := Stacks.SheafOfModules.hom_val_app_inv_val_app
-    (Stacks.SheafOfModules.tensorObjIso (AlgebraicGeometry.Proj (projGrading.{u} m)).presheaf
-      (Stacks.SheafInternalHom.isSheaf_structureRingPresheaf _)
-      (projTwist.{u} m (-(d : ℤ))) (projTwist m d)) (op (projChart m i))
-    (Stacks.SheafOfModules.tensorSectionsAt (AlgebraicGeometry.Proj (projGrading.{u} m)).presheaf
-      (Stacks.SheafInternalHom.isSheaf_structureRingPresheaf _) (op (projChart m i)) _ _
-      (genI m (-(d : ℤ)) i)
-      ((projTwist.{u} m d).presheaf.map (homOfLE le_top).op
-          (ProjectiveSpectrum.Proj.degreeSection (projGrading.{u} m) d
-            ⟨MvPolynomial.X i ^ d, MvPolynomial.isHomogeneous_X_pow i d⟩)))
   set yI := (projTwist.{u} m d).presheaf.map (homOfLE le_top).op
           (ProjectiveSpectrum.Proj.degreeSection (projGrading.{u} m) d
             ⟨MvPolynomial.X i ^ d, MvPolynomial.isHomogeneous_X_pow i d⟩) with hyI
-  have h1' : Scheme.Modules.Hom.app (Stacks.AmplePullbackPart1.tensorIsoTensorModules _
-      (projTwist.{u} m (-(d : ℤ))) (projTwist m d)).hom (projChart m i)
-      (tensorSection _ _ (genI m (-(d : ℤ)) i) yI) =
-      Stacks.SheafOfModules.TensorStalkRingedSpace.toTensorSheafSection
-        (AlgebraicGeometry.Proj (projGrading.{u} m)).toRingedSpace
-        (projTwist m (-(d : ℤ))) (projTwist m d) (op (projChart m i))
-        (genI m (-(d : ℤ)) i ⊗ₜ yI) := h1
   apply Subtype.ext
   funext x
-  rw [Scheme.Modules.Hom.comp_app, ConcreteCategory.comp_apply, h1']
+  rw [Scheme.Modules.Hom.comp_app, ConcreteCategory.comp_apply,
+    tensorIsoTensorModules_hom_tensorSection]
   erw [Scheme.Modules.Hom.comp_app, ConcreteCategory.comp_apply]
   refine (congrFun (eqToHom_projTwist_val m (neg_add_cancel (d : ℤ)) h' _ _) x).trans ?_
   refine (Stacks.AlgebraicGeometry.TwistTensor.twistMultiplicationMap_tmul (projGrading.{u} m)
@@ -469,8 +498,18 @@ private lemma isVojtaRepresentative_spec {s : Γ(vojtaLineBundle ψ φ δ₁ δ�
           ((Scheme.Modules.pullback φ).obj (twist S m (-(d : ℤ))))
           ((Scheme.Modules.pullback φ).obj (twist S m d))).hom ≫
         ((Scheme.Modules.pullback ψ).obj (twist₂ S n δ₁ δ₂) ◁ μS φ d)) =
-      tensorSecG (restrictS ψ δ₁ δ₂ (F i)) (oneS φ) :=
-  ((isVojtaRepresentative_iff ψ φ δ₁ δ₂ d s F).1 hF).2 i
+      tensorSecG (restrictS ψ δ₁ δ₂ (F i)) (oneS φ) := by
+  -- `isVojtaRepresentative_iff` spells the multiplication `μ` over
+  -- `projectiveSpaceAtUniverse`, while `μS` goes through `toI` and `projTwist`: the two are
+  -- identified one factor at a time, which the kernel checks much faster than the composites.
+  refine Eq.trans ?_ ((((isVojtaRepresentative_iff ψ φ δ₁ δ₂ d s F).1 hF).2 i).trans rfl)
+  refine congrArg _ (congrArg₂ (fun a b => a ≫ b) rfl (congrArg₂ (fun a b => a ≫ b) rfl
+    (congrArg (fun x => _ ◁ x) ?_)))
+  exact congrArg₂ (fun a b => a ≫ b) rfl
+    (congrArg (fun f => (Scheme.Modules.pullback φ).map f)
+      (congrArg₂ (fun a b => a ≫ b) rfl
+        (congrArg (fun f => (Scheme.Modules.pullback (toI S m)).map f)
+          (congrArg₂ (fun a b => a ≫ b) rfl (congrArg₂ (fun a b => a ≫ b) rfl rfl)))))
 
 private lemma formS_res (r a : ℕ) (k : Fin (r + 1))
     (p : MvPolynomial.homogeneousSubmodule (Fin (r + 1)) (ULift.{u} ℤ) a) :

@@ -85,12 +85,12 @@ private lemma sum_le {ι : Type*} {v : AbsoluteValue K ℝ} (hv : IsNonarchimede
     v (∑ i ∈ s, g i) ≤ c := by
   rcases s.eq_empty_or_nonempty with rfl | hs
   · simpa using hc
-  · exact (hv.apply_sum_le_sup_of_isNonarchimedean hs).trans (Finset.sup'_le _ _ h)
+  · exact (hv.apply_sum_le_sup hs).trans (Finset.sup'_le _ _ h)
 
 private lemma exists_max_coeff (v : AbsoluteValue K ℝ) {P : MvPolynomial σ K} (hP : P ≠ 0) :
     ∃ I, P.coeff I ≠ 0 ∧ ∀ J, v (P.coeff J) ≤ v (P.coeff I) := by
   obtain ⟨I, hI, hmax⟩ := P.support.exists_max_image (fun I => v (P.coeff I))
-    (Finset.nonempty_iff_ne_empty.2 (mt support_eq_empty.1 hP))
+    (Finset.ne_empty_iff_nonempty.1 (mt support_eq_empty.1 hP))
   refine ⟨I, mem_support_iff.1 hI, fun J => ?_⟩
   by_cases hJ : J ∈ P.support
   · exact hmax J hJ
@@ -119,7 +119,7 @@ private lemma exists_one_le_coeff_mul {v : AbsoluteValue K ℝ} (hv : IsNonarchi
         map (Ideal.Quotient.mk (openBall v hv)) R' ≠ 0 := by
     intro R' I h h0
     have h1 : R'.coeff I = 1 := Subtype.ext (by rwa [coeff_map] at h)
-    simpa [coeff_map, h1] using congrArg (fun p => p.coeff I) h0
+    simpa [coeff_map, h1] using MvPolynomial.ext_iff.1 h0 I
   have hprod := mul_ne_zero (hne P' I₀ hI₀) (hne Q' J₀ hJ₀)
   rw [← map_mul] at hprod
   obtain ⟨L, hL⟩ := MvPolynomial.ne_zero_iff.1 hprod

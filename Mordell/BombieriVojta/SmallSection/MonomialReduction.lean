@@ -168,11 +168,13 @@ private lemma coeff_aeval_X_mul_aeval_X (p r : k[X]) (m : Fin 2 →₀ ℕ) :
       p.coeff (m 0) * r.coeff (m 1) := by
   induction p using Polynomial.induction_on' with
   | add p₁ p₂ h₁ h₂ =>
-    rw [map_add, add_mul, MvPolynomial.coeff_add, h₁, h₂, Polynomial.coeff_add, add_mul]
+    rw [map_add, add_mul, AddMonoidAlgebra.coeff_add, Finsupp.add_apply, h₁, h₂,
+      Polynomial.coeff_add, add_mul]
   | monomial a c =>
     induction r using Polynomial.induction_on' with
     | add r₁ r₂ h₁ h₂ =>
-      rw [map_add, mul_add, MvPolynomial.coeff_add, h₁, h₂, Polynomial.coeff_add, mul_add]
+      rw [map_add, mul_add, AddMonoidAlgebra.coeff_add, Finsupp.add_apply, h₁, h₂,
+        Polynomial.coeff_add, mul_add]
     | monomial b d =>
       simp only [aeval_monomial, MvPolynomial.algebraMap_eq, MvPolynomial.C_mul_X_pow_eq_monomial,
         MvPolynomial.monomial_mul_monomial, MvPolynomial.coeff_monomial,
@@ -200,7 +202,6 @@ private lemma iSup_abv_coeff_aeval_X_mul_aeval_X_le (v : AbsoluteValue k ℝ) (p
       v (AddMonoidAlgebra.coeff (aeval (MvPolynomial.X 0 : MvPolynomial (Fin 2) k) p *
         aeval (MvPolynomial.X 1 : MvPolynomial (Fin 2) k) r) m) ≤ β ^ (e₁ + e₂) := by
   refine Real.iSup_le (fun m => ?_) (pow_nonneg hβ _)
-  change v (AddMonoidAlgebra.coeff _ _) ≤ _
   rw [coeff_aeval_X_mul_aeval_X, map_mul, pow_add]
   exact mul_le_mul (hp _) (hr _) (v.nonneg _) (pow_nonneg hβ _)
 

@@ -560,9 +560,8 @@ private lemma toTensorSheafSection_smul_tmul_smul (F G : W.Modules) (U : W.Opens
           W.toRingedSpace F G (op U) (x ⊗ₜ[Γ(W, U)] y)) := by
   refine (congrArg (Stacks.SheafOfModules.TensorStalkRingedSpace.toTensorSheafSection
     W.toRingedSpace F G (op U)) (TensorProduct.smul_tmul_smul (R := Γ(W, U)) g h x y)).trans ?_
-  exact ((Stacks.SheafOfModules.TensorStalkRingedSpace.sheafifyUnit W.toRingedSpace
-    (PresheafOfModules.tensorObj (O := W.toRingedSpace.presheaf) F.val G.val)).app
-      (op U)).hom.map_smul _ _
+  exact Stacks.SheafOfModules.Invertible.toTensorSheafSection_smul (X := W.toRingedSpace) F G
+    (op U) (g * h) (x ⊗ₜ y)
 
 /-- A relation `s|_V = g • t|_V` between global sections pulls back to the preimage of `V`. -/
 private lemma res_pullbackGlobalSections_smul {Y : Scheme.{u}} (q : W ⟶ Y) (F : Y.Modules)

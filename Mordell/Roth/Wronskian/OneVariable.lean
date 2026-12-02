@@ -138,7 +138,7 @@ private lemma det_wrMatrix_dvd {s : ℕ} (ψ φ : Fin (s + 1) → K[X])
   choose c hc using fun j => (Submodule.mem_span_range_iff_exists_fun K).1 (hφ j)
   have : wrMatrix φ = wrMatrix ψ * Matrix.of fun i j => C (c j i) := by
     ext ν j
-    simp only [of_apply, mul_apply, ← hc j, map_sum, map_smul]
+    simp only [of_apply, Matrix.mul_apply, ← hc j, map_sum, map_smul]
     simp only [smul_eq_C_mul, mul_comm]
   rw [this, det_mul]
   exact dvd_mul_right _ _
@@ -225,7 +225,7 @@ public lemma uniqueAlgEquiv_divided_pderiv (ν : ℕ) (p : MvPolynomial (Fin 1) 
     | zero => simp
     | succ n ih =>
       intro p
-      rw [pow_succ', Module.End.mul_apply, Function.iterate_succ_apply', ← ih]
+      rw [pow_succ', mul_apply_eq_comp, Function.iterate_succ_apply', ← ih]
       exact uniqueAlgEquiv_pderiv _
   rw [map_smul, hiter, ← factorial_smul_hasseDeriv, LinearMap.smul_apply,
     ← Nat.cast_smul_eq_nsmul K, smul_smul,

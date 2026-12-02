@@ -71,6 +71,13 @@ open BombieriVojta
 attribute [local instance]
   Stacks.AlgebraicGeometry.ProjectiveSpaceGeneratingSections.globalSectionsModule
 
+/- The `AddCommGroup` instance of a scheme's Picard group needs `HasWeakSheafify` and
+`WEqualsLocallyBijective` on its site of opens; without these shortcuts, instance search rebuilds
+them through Mathlib's plus construction at every use. -/
+attribute [local instance high]
+  CategoryTheory.GrothendieckTopology.hasSheafify_addCommGrpCat_diagonal
+  CategoryTheory.GrothendieckTopology.wEqualsLocallyBijective_addCommGrpCat_diagonal
+
 /-- Pulling back a class `pr^* c ⊗ 1` along `a` gives `(a ≫ pr)^* c ⊗ 1`. -/
 private lemma rTensor_pullbackPicardHom_tmul {X Y Z : Scheme.{u}} {a : X ⟶ Y} {b : Y ⟶ Z}
     {c : X ⟶ Z} (h : a ≫ b = c) (x : Z.picardGroup) :
@@ -111,9 +118,11 @@ private lemma sub_baseChange_pullbackInv_eq {k K : Type u} [Field k] [Field K] [
       (1 : ℚ) ⊗ₜ Stacks.Picard.schemePullbackClassHom (pullback.fst A.hom φK)
         (c - Stacks.Picard.schemePullbackClassHom ι[A].left c) := by
   dsimp only
-  rw [baseChange_schemePullbackClassHom_one_tmul, schemePullbackClassHom_comp,
-    inv_left_comp_pullback_fst,
-    ← schemePullbackClassHom_comp, ← TensorProduct.tmul_sub, map_sub]
+  -- `simp only`, not `rw`: the types of these classes carry the sheafification instance arguments
+  -- of `Stacks.Picard.schemePullbackClassHom`, small as shared terms but huge as trees, and `rw`
+  -- traverses its goal as a tree
+  simp only [baseChange_schemePullbackClassHom_one_tmul, schemePullbackClassHom_comp,
+    inv_left_comp_pullback_fst, map_sub, TensorProduct.tmul_sub]
 
 /-! ### Heights of projective embeddings -/
 
@@ -211,7 +220,8 @@ private lemma isHeightOfClass_combination [Algebra ℚ k] [Algebra.IsAlgebraic �
   · simp only [(embeddingClass_apply_of_eq_picardClass_of_iso φNP LNP hφNP).trans hcNP,
       (embeddingClass_apply_of_eq_picardClass_of_iso φB LB hφB).trans hcB, LinearMap.rTensor_tmul,
       AddMonoidHom.coe_toIntLinearMap]
-    rw [map_zsmul, map_zsmul, lTensor_mulLeft_combination _ _ _ s (by exact_mod_cast hN)]
+    -- `simp only`, not `rw`, as in `sub_baseChange_pullbackInv_eq`
+    simp only [map_zsmul, lTensor_mulLeft_combination _ _ _ s (by exact_mod_cast hN)]
     simp only [← schemePullbackClassHom_eq_pullbackPicardHom]
   · funext p
     push_cast
@@ -359,12 +369,9 @@ theorem exists_abs_vojtaHeight_sub_neronPairing_le_of_nonempty_iso {k : Type u} 
         (Stacks.Picard.schemePullbackClassHom π X.classP) -
       Stacks.Picard.schemePullbackClassHom β (X.vojtaClass s s (-1))) =
       Stacks.Picard.schemePullbackClassHom β (X.vojtaClass 0 0 1) := by
-    rw [schemePullbackClassHom_comp, schemePullbackClassHom_comp, h₁, h₂,
-      ← schemePullbackClassHom_comp, ← schemePullbackClassHom_comp]
-    rw [← map_zsmul (Stacks.Picard.schemePullbackClassHom β) s,
-      ← map_zsmul (Stacks.Picard.schemePullbackClassHom β) s, ← map_add, ← map_sub]
-    congr 1
-    rw [CurveWithDegreeOneDivisor.vojtaClass_eq, CurveWithDegreeOneDivisor.vojtaClass_eq]
+    -- `simp only`, not `rw`, as in `sub_baseChange_pullbackInv_eq`
+    simp only [schemePullbackClassHom_comp, h₁, h₂, CurveWithDegreeOneDivisor.vojtaClass_eq,
+      map_add, map_sub, map_zsmul]
     module
   have hL' : Stacks.SheafOfModules.picardClass XK.C.presheaf
       (Stacks.RingedSpace.structureIsSheaf XK.C.toRingedSpace) L
@@ -373,8 +380,9 @@ theorem exists_abs_vojtaHeight_sub_neronPairing_le_of_nonempty_iso {k : Type u} 
     rw [hL, map_zsmul]; rfl
   have hh₀ := isHeightOfClass_combination (s := s) hN0
     (Stacks.Picard.schemePullbackClassHom π X.classP) _ φNP L hL' hφL φB M hM hφM
+  -- the class is rewritten before `comp` wraps it in `rTensor`, by `simp only` as above
+  simp only [hcl] at hh₀
   have hh := hh₀.comp Ψ.inv hΨsnd
-  rw [hcl] at hh
   rw [rTensor_pullbackPicardHom_tmul hΨfst] at hh
   obtain ⟨B₂, hB₂⟩ := hh.exists_abs_add_neronPairing_le X A hg1 j hj D hrad hsupp K
   have hΨβ : Ψ.hom ≫ pullback.fst _ _ = β := by rw [← hΨfst, Iso.hom_inv_id_assoc]

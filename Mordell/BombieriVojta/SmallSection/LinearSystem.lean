@@ -217,8 +217,7 @@ private lemma exists_abv_coeff_le {α τ : Type*} [Finite α] (g : α → MvPoly
     · simp [hz]
     · refine (AdmissibleAbsValues.hasFiniteMulSupport hz).subset fun v hv => ?_
       simp only [Function.mem_mulSupport] at hv ⊢
-      contrapose! hv
-      simp [hv]
+      exact fun h => hv (by simp [h])
 
 end Height
 
@@ -372,7 +371,7 @@ private lemma abv_coeff_ite_sub_ite_le {τ : Type*} (v : AbsoluteValue K ℝ)
     {q q' : MvPolynomial τ K} {B : ℝ} (hB : 0 ≤ B) (hq : ∀ a, v (q.coeff a) ≤ B)
     (hq' : ∀ a, v (q'.coeff a) ≤ B) (P P' : Prop) [Decidable P] [Decidable P'] (a : τ →₀ ℕ) :
     v (((if P then q else 0) - if P' then q' else 0).coeff a) ≤ B + B := by
-  rw [MvPolynomial.coeff_sub]
+  rw [AddMonoidAlgebra.coeff_sub_apply]
   exact (v.sub_le_add _ _).trans
     (add_le_add (abv_coeff_ite_le v hB hq P a) (abv_coeff_ite_le v hB hq' P' a))
 
@@ -383,7 +382,7 @@ private lemma abv_coeff_ite_sub_ite_le_of_isNonarchimedean {τ : Type*} {v : Abs
     (hq : ∀ a, v (q.coeff a) ≤ B) (hq' : ∀ a, v (q'.coeff a) ≤ B) (P P' : Prop) [Decidable P]
     [Decidable P'] (a : τ →₀ ℕ) :
     v (((if P then q else 0) - if P' then q' else 0).coeff a) ≤ B := by
-  rw [MvPolynomial.coeff_sub, sub_eq_add_neg]
+  rw [AddMonoidAlgebra.coeff_sub_apply, sub_eq_add_neg]
   refine (hv _ _).trans (max_le (abv_coeff_ite_le v hB hq P a) ?_)
   rw [AbsoluteValue.map_neg]
   exact abv_coeff_ite_le v hB hq' P' a
@@ -412,9 +411,9 @@ private lemma exists_mulVec_eq_zero_iff {ι π τ : Type*} [Fintype ι] [Finite 
       (∑ i, c i • B i p).coeff a = ∑ i, (B i p).coeff a * c i := by
     simp [MvPolynomial.coeff_sum, mul_comm]
   refine ⟨fun h p => ?_, fun h => funext fun r =>
-    (hcoeff _ _).symm.trans (by rw [h, MvPolynomial.coeff_zero]; rfl)⟩
+    (hcoeff _ _).symm.trans (by rw [h, AddMonoidAlgebra.coeff_zero]; rfl)⟩
   ext a
-  rw [hcoeff, MvPolynomial.coeff_zero]
+  rw [hcoeff, AddMonoidAlgebra.coeff_zero]
   by_cases ha : a ∈ E
   · have := congrFun h ((Fintype.equivFin κ) ⟨(p, a), Finset.mem_product.mpr ⟨by simp, ha⟩⟩)
     simpa [e, Matrix.mulVec, dotProduct] using this

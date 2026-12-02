@@ -62,6 +62,13 @@ universe u
 
 namespace Faltings
 
+/- The `AddCommGroup` instance of a scheme's Picard group needs `HasWeakSheafify` and
+`WEqualsLocallyBijective` on its site of opens; without these shortcuts, instance search rebuilds
+them through Mathlib's plus construction at every use. -/
+attribute [local instance high]
+  CategoryTheory.GrothendieckTopology.hasSheafify_addCommGrpCat_diagonal
+  CategoryTheory.GrothendieckTopology.wEqualsLocallyBijective_addCommGrpCat_diagonal
+
 /-! ### The square `C_K ×_K C_K ⟶ C ×_k C` -/
 
 section Square

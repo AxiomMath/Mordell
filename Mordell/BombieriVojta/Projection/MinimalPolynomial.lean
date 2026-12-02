@@ -147,13 +147,12 @@ private lemma exists_coeff_minpoly_natDegree_le {ζ θ : K} (hζ : Transcendenta
   have hE : k⟮ζ⁻¹⟯ = k⟮ζ⟯ := le_antisymm
     (adjoin_simple_le_iff.2 (inv_mem (mem_adjoin_simple_self k ζ)))
     (adjoin_simple_le_iff.2 (by simpa using inv_mem (mem_adjoin_simple_self k ζ⁻¹)))
-  obtain ⟨hθ, p, hp⟩ := exists_coeff_minpoly_eq hζ h₀ _ rfl
+  obtain ⟨-, p, hp⟩ := exists_coeff_minpoly_eq hζ h₀ _ rfl
   obtain ⟨-, p', hp'⟩ :=
     exists_coeff_minpoly_eq (fun h => hζ (IsAlgebraic.inv_iff.1 h)) h₁ _ hE
   haveI : Module.IsTorsionFree k⟮ζ⟯ K := DivisionSemiring.to_moduleIsTorsionFree
   have hscale : minpoly k⟮ζ⟯ (θ / ζ) = (minpoly k⟮ζ⟯ θ).scaleRoots (AdjoinSimple.gen k ζ)⁻¹ := by
-    rw [← IsIntegrallyClosed.minpoly_smul (inv_ne_zero hζ0) hθ, Algebra.smul_def,
-      div_eq_inv_mul]
+    rw [← minpoly_smul θ (inv_ne_zero hζ0), Algebra.smul_def, div_eq_inv_mul]
     rfl
   refine ⟨p, fun i => ⟨hp i, natDegree_le_of_aeval_mul_inv_pow_eq hζ (q' := p'.coeff i) ?_⟩⟩
   rw [← hp, ← hp', hscale, coeff_scaleRoots, IntermediateField.coe_mul,

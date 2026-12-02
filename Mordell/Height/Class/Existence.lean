@@ -55,7 +55,7 @@ public theorem exists_isHeightOfClass {k : Type u} [Field k] [Algebra ℚ k]
     ∃ h : {p : Spec (.of k) ⟶ X // p ≫ f = 𝟙 _} → ℝ, IsHeightOfClass f c h := by
   obtain ⟨m, hm, c₀, hc₀⟩ := exists_nsmul_eq_tmul_one c
   obtain ⟨a, b, φ, ψ, hcl⟩ := exists_embeddingClass_sub_eq f c₀
-  set γ : EmbeddingGroup f := FreeAbelianGroup.of ⟨b, ψ⟩ - FreeAbelianGroup.of ⟨a, φ⟩
+  set γ : EmbeddingGroup f := FreeAddCommGroup.of ⟨b, ψ⟩ - FreeAddCommGroup.of ⟨a, φ⟩
   refine ⟨fun x => (m : ℝ)⁻¹ * EmbeddingGroup.height f γ x, m, γ, hm, ?_, 0, fun x => by simp⟩
   rw [map_sub, hcl, hc₀]
 

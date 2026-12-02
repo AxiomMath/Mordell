@@ -71,9 +71,8 @@ private lemma linearIndependent_comp (hf : IsBaseChange ℝ f) : LinearIndepende
 
 /-- The images of the lifts span `V` over `ℝ`. -/
 private lemma span_comp_eq_top (hf : IsBaseChange ℝ f) : span ℝ (Set.range (f ∘ g)) = ⊤ := by
-  refine eq_top_iff.2 fun v _ =>
-    hf.inductionOn v (motive := fun v => v ∈ span ℝ (Set.range (f ∘ g))) (fun x => ?_)
-      (fun s _ hn => smul_mem _ s hn) (fun _ _ => add_mem)
+  refine eq_top_iff.2 fun v _ => hf.inductionOn v (fun x => ?_)
+    (fun s _ hn => smul_mem _ s hn) (fun _ _ => add_mem)
   rw [map_eq_sum_repr b hg x]
   exact sum_mem fun j _ => by
     rw [← Int.cast_smul_eq_zsmul ℝ]

@@ -5,7 +5,7 @@ public import Mordell.AbelianVariety.EvenOddClass
 public import Mordell.Jacobian.Autoduality.Injective
 public import Mordell.AbelianVariety.Ample.FiniteStabiliser
 public import Mordell.AbelianVariety.Ample.Automorphism
-public import StacksFrontier.AlgebraicGeometry.Chow.FirstChernClass.PrimeDivisor
+public import StacksFrontier.AlgebraicGeometry.Divisors.WeilDivisorClass.GenericPoint
 public import StacksFrontier.AlgebraicGeometry.Divisors.InvertibleSheaf
 public import StacksFrontier.AlgebraicGeometry.Ample.Defs
 public import StacksFrontier.AlgebraicGeometry.Picard.SymmetricPower.AbelMap
@@ -86,7 +86,7 @@ class of `𝒪_J(Z)` and `θ⁻ = [-1]^* θ`. Then `θ + θ⁻` is even, i.e. `1
 @[faltings "thm_nt_autoduality"]
 theorem isEvenClass_thetaClass_add_inv_and_exists_isAmple (X : CurveWithDegreeOneDivisor k)
     (A : Jacobian k X.f) (hg : 1 ≤ genus X.f) (j : Over.mk X.f ⟶ A.J)
-    (hj : IsAbelJacobiMap X A j) (Z : Stacks.Divisors.PrimeDivisor A.J.left)
+    (hj : IsAbelJacobiMap X A j) (Z : AlgebraicGeometry.PrimeDivisor A.J.left)
     (hZ : Z.support = thetaDivisor X A hg j hj)
     [Stacks.Divisors.IsEffectiveCartierDivisor Z.idealSheaf] :
     haveI := A.isAbelianVariety

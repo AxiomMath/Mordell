@@ -90,7 +90,7 @@ lemma exists_embeddingClass_baseChange
     (hX : IsPullback p fX fA (Spec.map (CommRingCat.ofHom (algebraMap k K))))
     {c : ℚ ⊗[ℤ] Stacks.Picard.ofScheme A} (hamp : IsAmpleClass fA (TensorProduct.comm ℤ ℚ _ c)) :
     ∃ (N n : ℕ) (φ : ProjectiveEmbedding fA n), 0 < N ∧
-      embeddingClass fX (FreeAbelianGroup.of ⟨n, ProjectiveEmbedding.baseChange hX φ⟩) ⊗ₜ[ℤ]
+      embeddingClass fX (FreeAddCommGroup.of ⟨n, ProjectiveEmbedding.baseChange hX φ⟩) ⊗ₜ[ℤ]
           (1 : ℚ) =
         N • TensorProduct.comm ℤ ℚ _
           ((Stacks.Picard.schemePullbackClassHom p).toIntLinearMap.baseChange ℚ c) := by
@@ -105,7 +105,7 @@ lemma exists_embeddingClass_baseChange
       inferInstance = e' • A.picardClass L hL := by
     rw [← hpow]
     exact (A.picardClass_eq_iff _ _ _ _).2 ⟨ι.symm⟩
-  have hcl : embeddingClass fX (FreeAbelianGroup.of ⟨n, ProjectiveEmbedding.baseChange hX φ⟩) =
+  have hcl : embeddingClass fX (FreeAddCommGroup.of ⟨n, ProjectiveEmbedding.baseChange hX φ⟩) =
       Stacks.Picard.schemePullbackClassHom p (e' • A.picardClass L hL) := by
     rw [embeddingClass_apply_of, ← hclA]
     exact picardClass_pullback_baseChangeHom φ.hom

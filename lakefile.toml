@@ -13,13 +13,13 @@ weak.linter.mathlibStandardSet = true
 [[require]]
 name = "mathlib"
 scope = "leanprover-community"
-rev = "56a005855ea17e0b0958f73ec801ae140b0a1679"
+rev = "6c9a0a07bbbce9b0205b16c83a17b8458f4bcdf9" # last Mathlib commit on v4.36.0 (parent of the v4.37.0-rc1 bump)
 
 # The Stacks project in Lean; this formalization uses its `StacksFrontier` library.
 [[require]]
 name = "Stacks"
 git = "https://github.com/AxiomMath/Stacks"
-rev = "c496df0d9beea9deaeabcea8492605f9a0a2313b"
+rev = "ea58435651f8d008abd1b5ec5e534e75a56957bb"
 
 [[lean_lib]]
 name = "Mordell"

@@ -336,7 +336,7 @@ private theorem coeff_aeval_C_add_X_two (Q : MvPolynomial (Fin 2) R) (x : Fin 2 
     (I : Fin 2 →₀ ℕ) :
     (aeval (fun μ => C (x μ) + X μ) Q).coeff I = eval x (Faltings.MvPolynomial.hasseDeriv I Q) := by
   induction Q using MvPolynomial.induction_on' with
-  | add p q hp hq => simp only [map_add, MvPolynomial.coeff_add, hp, hq]
+  | add p q hp hq => simp only [map_add, AddMonoidAlgebra.coeff_add, Finsupp.add_apply, hp, hq]
   | monomial J r =>
     rw [Faltings.MvPolynomial.hasseDeriv_monomial, aeval_monomial, Finsupp.prod_fintype _ _
       (fun _ => pow_zero _), Fin.prod_univ_two, C_add_X_pow_eq_sum, C_add_X_pow_eq_sum,

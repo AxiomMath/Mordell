@@ -211,11 +211,11 @@ private noncomputable def charMatrixOption (M : Matrix ρ ρ (MvPolynomial σ A)
 
 private lemma optionEquivLeft_symm_charpoly (M : Matrix ρ ρ (MvPolynomial σ A)) :
     (MvPolynomial.optionEquivLeft A σ).symm M.charpoly = (charMatrixOption M).det := by
-  rw [Matrix.charpoly, ← AlgEquiv.coe_ringEquiv, ← RingEquiv.coe_toRingHom, RingHom.map_det]
+  rw [Matrix.charpoly, ← AlgEquiv.coe_toRingEquiv, ← RingEquiv.coe_toRingHom, RingHom.map_det]
   congr 1
   ext i j
   simp only [RingHom.mapMatrix_apply, Matrix.map_apply, Matrix.charmatrix_apply,
-    RingEquiv.coe_toRingHom, AlgEquiv.coe_ringEquiv, map_sub, charMatrixOption,
+    RingEquiv.coe_toRingHom, AlgEquiv.coe_toRingEquiv, map_sub, charMatrixOption,
     optionEquivLeft_symm_C, Matrix.diagonal_apply]
   split_ifs <;> simp
 
@@ -423,7 +423,8 @@ private lemma l1Size_sum_le (u : AbsoluteValue F ℝ) {ι : Type*} (s : Finset �
     calc l1Size u (f a + g) ≤ l1Size u (f a) + l1Size u g := by
           rw [l1Size_eq_sum u hT, l1Size_eq_sum u (p := f a) Finset.subset_union_left,
             l1Size_eq_sum u (p := g) Finset.subset_union_right, ← Finset.sum_add_distrib]
-          exact Finset.sum_le_sum fun I _ => by rw [MvPolynomial.coeff_add]; exact u.add_le _ _
+          exact Finset.sum_le_sum fun I _ => by
+            rw [AddMonoidAlgebra.coeff_add, Finsupp.add_apply]; exact u.add_le _ _
       _ ≤ l1Size u (f a) + ∑ i ∈ s, l1Size u (f i) := add_le_add_right ih _
 
 private lemma l1Size_monomial (u : AbsoluteValue F ℝ) (I : τ →₀ ℕ) (c : F) :
@@ -498,11 +499,11 @@ private lemma isLocalSize_supSize (v : AbsoluteValue F ℝ) (hv : IsNonarchimede
     exact mul_le_mul (le_supSize v p _) (le_supSize v q _) (v.nonneg _) (supSize_nonneg v p)
   add p q := by
     refine supSize_le v _ (add_nonneg (supSize_nonneg v p) (supSize_nonneg v q)) fun I => ?_
-    rw [MvPolynomial.coeff_add]
+    rw [AddMonoidAlgebra.coeff_add, Finsupp.add_apply]
     exact (v.add_le _ _).trans (add_le_add (le_supSize v p _) (le_supSize v q _))
   add_max _ p q := by
     refine supSize_le v _ ((supSize_nonneg v p).trans (le_max_left _ _)) fun I => ?_
-    rw [MvPolynomial.coeff_add]
+    rw [AddMonoidAlgebra.coeff_add, Finsupp.add_apply]
     exact (hv _ _).trans (max_le_max (le_supSize v p _) (le_supSize v q _))
   le_one := zero_le_one
 
@@ -858,7 +859,7 @@ private lemma mvPolynomialHeight_det_le {k : Type*} [Field k] [Algebra ℚ k] [A
   have hf3' := hf3.subset (hsub (r * δ) _)
   have hf5 := (hf4.union hf2').subset (Function.support_add _ _)
   rw [← finsum_add_distrib hf4 hf2', ← finsum_add_distrib hf5 hf3']
-  refine finsum_le_finsum' hf1 ((hf5.union hf3').subset (Function.support_add _ _)) fun w => ?_
+  refine finsum_le_finsum hf1 ((hf5.union hf3').subset (Function.support_add _ _)) fun w => ?_
   obtain ⟨m, hm⟩ := hY1
   have hY1' : 1 ≤ supSize w.normalizedAbv Y := by
     have := le_supSize_normalizedAbv w Y m
@@ -1234,7 +1235,8 @@ private lemma coeff_mem_coeffSet (Q : κ → (MvPolynomial (Fin 2) k)[X]) (ν : 
   by_cases h : ((Q ν).coeff i).coeff J = 0
   · rw [h]; exact Finset.mem_insert_self _ _
   refine Finset.mem_insert_of_mem (Finset.mem_insert_of_mem ?_)
-  have hi : (Q ν).coeff i ≠ 0 := fun h' => h (by rw [h', MvPolynomial.coeff_zero, Finsupp.zero_apply])
+  have hi : (Q ν).coeff i ≠ 0 := fun h' => h (by
+    rw [h', AddMonoidAlgebra.coeff_zero, Finsupp.zero_apply])
   refine Finset.mem_biUnion.mpr ⟨ν, Finset.mem_univ _, Finset.mem_biUnion.mpr ⟨i, ?_, ?_⟩⟩
   · exact Finset.mem_range.mpr (Nat.lt_succ_of_le (Polynomial.le_natDegree_of_ne_zero hi))
   · exact MvPolynomial.coeff_mem_coeffs _ h

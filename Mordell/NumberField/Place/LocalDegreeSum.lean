@@ -363,7 +363,7 @@ private theorem sum_finrank_completion (p : HeightOneSpectrum (𝓞 k)) :
       rintro _ ⟨x, rfl⟩
       refine ⟨1 ⊗ₜ x, funext fun P => ?_⟩
       rw [hΦ, map_one, one_mul]
-    rw [← Set.range_eq_univ, ← Φ.coe_range, ← Φ.range.closed_of_finiteDimensional.closure_eq]
+    rw [← Set.range_eq_univ, ← Φ.coe_range, ← Φ.range.isClosed_of_finiteDimensional.closure_eq]
     exact hdense.closure_range
   have hinj : Function.Injective Φ := by
     have := p.isMaximal
@@ -456,6 +456,7 @@ private theorem finsum_localDegree_inr (v : InfinitePlace k) :
       (fun _ => Set.mem_toFinset)]
   refine Finset.sum_congr rfl fun w _ => ?_
   have : w.1.LiesOver v := w.2
+  let := AbsoluteValue.Completion.algebraOfLiesOver v.val w.val.val
   rw [InfinitePlace.inertiaDeg_eq_finrank]
   rfl
 

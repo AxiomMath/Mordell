@@ -43,7 +43,7 @@ private lemma valuation_eq_exp_neg_count {R : Type*} [CommRing R] [IsDedekindDom
   have hn : n ≠ 0 := by rintro rfl; simp at hx
   have hI : FractionalIdeal.spanSingleton R⁰ (IsLocalization.mk' K n d) =
       FractionalIdeal.spanSingleton R⁰ ((algebraMap R K) d)⁻¹ * ↑(Ideal.span {n} : Ideal R) := by
-    rw [FractionalIdeal.coeIdeal_span_singleton, FractionalIdeal.spanSingleton_mul_spanSingleton,
+    rw [FractionalIdeal.coeIdeal_span_singleton, ← map_mul (FractionalIdeal.spanSingleton R⁰),
       IsFractionRing.mk'_eq_div, div_eq_inv_mul]
   rw [FractionalIdeal.count_well_defined K v (FractionalIdeal.spanSingleton_ne_zero_iff.2 hx) hI,
     valuation_of_mk', v.intValuation_if_neg hn,
@@ -123,6 +123,7 @@ theorem localDegree_inr_eq_mult_and_normalizedAbv_inr_eq {K : Type*} [Field K] [
   have hn : n_w = w.mult := by
     have hv : v.mult = 1 := by
       simp [Subsingleton.elim v Rat.infinitePlace, InfinitePlace.mult, Rat.isReal_infinitePlace]
+    let := AbsoluteValue.Completion.algebraOfLiesOver v.val w.val
     exact (one_mul _).symm.trans (hv ▸ InfinitePlace.mult_mul_finrank v w)
   refine ⟨hn, ?_, fun x => ?_⟩
   · rw [hn, InfinitePlace.mult]

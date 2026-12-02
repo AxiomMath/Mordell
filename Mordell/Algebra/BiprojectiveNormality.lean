@@ -77,8 +77,7 @@ private noncomputable def emb : MvPolynomial (ι ⊕ κ) k →+* AddMonoidAlgebr
 
 private lemma emb_coeff_castE (f : MvPolynomial (ι ⊕ κ) k) (m) :
     (emb f).coeff (castE m) = f.coeff m := by
-  simp [emb]
-  rw [Finsupp.mapDomain_apply_of_injective castE_injective]
+  simp [emb, Finsupp.mapDomain_apply_of_injective castE_injective]
 
 private lemma emb_coeff_of_notMem (f : MvPolynomial (ι ⊕ κ) k) (e : ι ⊕ κ → ℤ)
     (he : e ∉ Set.range castE) : (emb f).coeff e = 0 := by
@@ -1073,8 +1072,8 @@ private lemma weightedHomogeneousComponent_wt_mem {I : Ideal (MvPolynomial (ι �
     exact hI d p hp
   · have : weightedHomogeneousComponent wt D p = 0 := by
       ext x
-      rw [coeff_weightedHomogeneousComponent, AddMonoidAlgebra.coeff_zero, Finsupp.coe_zero,
-        Pi.zero_apply, if_neg]
+      rw [coeff_weightedHomogeneousComponent, AddMonoidAlgebra.coeff_zero, Finsupp.zero_apply,
+        ite_eq_right]
       intro hx
       exact h ⟨_, by rw [← weight_wt, hx]⟩
     rw [this]

@@ -168,7 +168,10 @@ private lemma finite_setOf_not_regular (k : Type u) [Field k] [CharZero k] {C : 
         algebraMap _ C.functionField g = ξ}.Finite := by
   let := functionFieldAlgebra k f
   have := Faltings.FunctionField.isNormal_of_smooth k f
-  refine (finite_setOf_sub_const_mem k f ξ⁻¹ 0 (by simpa using hξ)).subset ?_
+  -- `simp only`: on `ξ = 0` the full simp set tries `SubRegular.ne`, whose side goal asks for
+  -- `SubNegZeroMonoid ↑C.functionField`, an instance search that times out
+  refine (finite_setOf_sub_const_mem k f ξ⁻¹ 0
+    (by simpa only [RingHom.map_zero] using inv_ne_zero hξ)).subset ?_
   rintro z ⟨hz, hreg⟩
   have := valuationRing_stalk f (isClosed_singleton_apply_closedPoint f z hz)
   rcases ValuationRing.isInteger_or_isInteger (C.presheaf.stalk (z (closedPoint k))) ξ with
@@ -190,7 +193,7 @@ private lemma finite_setOf_ord_pos (k : Type u) [Field k] [CharZero k] {C : Sche
     {z : Spec (.of k) ⟶ C | z ≫ f = 𝟙 _ ∧ 0 < C.ord ξ (z (closedPoint k))}.Finite := by
   let := functionFieldAlgebra k f
   have := Faltings.FunctionField.isNormal_of_smooth k f
-  refine (finite_setOf_sub_const_mem k f ξ 0 (by rw [map_zero]; exact hξ)).subset ?_
+  refine (finite_setOf_sub_const_mem k f ξ 0 (by simpa only [RingHom.map_zero] using hξ)).subset ?_
   rintro z ⟨hz, hord⟩
   have hp : Order.coheight (z (closedPoint k)) = 1 := by
     by_contra h
@@ -582,7 +585,8 @@ public theorem exists_finite_forall_notMem_exceptionalSet (k : Type u) [Field k]
       ((algebraMap kbar (pullback f gb).functionField).comp (algebraMap k kbar)).toAlgebra
     have : IsScalarTower k kbar (pullback f gb).functionField :=
       IsScalarTower.of_algebraMap_eq fun _ => rfl
-    exact linearIndependent_algHom_of_isDomain_tensor
+    -- `L` is named so that it is known when the `IsDomain` argument is elaborated
+    exact linearIndependent_algHom_of_isDomain_tensor (L := kbar)
       { functionFieldMap pr with
         commutes' := fun a => functionFieldMap_algebraMap_of_comp_eq f fb pr pullback.condition a }
       hdom hx

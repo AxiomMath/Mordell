@@ -752,7 +752,7 @@ private theorem coheight_eq_one_of_isGenericPoint {k : Type u} [Field k] {C Y : 
     have hι0 : ι (algebraMap (C.presheaf.stalk (pr e)) C.functionField t) ≠ 0 :=
       (map_ne_zero_iff _ ι.injective).mpr htK
     have hnn := (ord_nonneg_iff hw1 (by rw [map_inv₀]; exact inv_ne_zero hι0)).mpr hreg
-    rw [map_inv₀, Stacks.Chow.ord_inv_functionField hι0] at hnn
+    rw [map_inv₀, Scheme.ord_inv] at hnn
     omega
   have hcl : IsClosed ({pr w} : Set C) :=
     Faltings.FunctionField.isClosed_singleton_of_ne_genericPoint k f hpw
@@ -828,7 +828,7 @@ private theorem finite_setOf_ord_ne_zero_of_isAffineOpen {X : Scheme.{u}} [IsInt
     refine (ord_nonneg_iff hq1 (inv_ne_zero hdiv0)).mpr
       ((mem_range_stalk_iff hU hqU _).mpr ⟨s, a, haP, ?_⟩)
     rw [inv_div, div_mul_cancel₀ _ haK]
-  rw [Stacks.Chow.ord_inv_functionField hdiv0] at h2
+  rw [Scheme.ord_inv] at h2
   omega
 
 /-- **Finiteness of a principal divisor.** On a quasi-compact normal Noetherian integral scheme, a
@@ -1122,7 +1122,7 @@ private theorem exists_aeval_ne_zero_ord_pos (hφfin : φ.Finite) {q : Y} (hqW :
   have hbint : IsIntegral (MvPolynomial (Fin 2) k) b := hφfin.to_isIntegral b
   have hbint' : IsIntegral R b := hbint.tower_top
   obtain ⟨x, hxQ, hx0⟩ := Submodule.exists_mem_ne_zero_of_ne_bot
-    (Ideal.comap_ne_bot_of_integral_mem hb0 hbQ hbint')
+    (Ideal.under_ne_bot_of_integral_mem hb0 hbQ hbint')
   obtain ⟨G, rfl⟩ := Ideal.Quotient.mk_surjective x
   have hφG : φ G ≠ 0 := by
     intro h
@@ -1537,7 +1537,7 @@ private theorem isUnit_map_intCast_of_linearIndependent {n : ℕ} (g : Matrix (F
     IsUnit (g.map (Int.cast : ℤ → k)) := by
   have hrow : LinearIndependent ℚ (g.map (Int.cast : ℤ → ℚ)).row := hg
   have hdetQ : (g.map (Int.cast : ℤ → ℚ)).det ≠ 0 :=
-    ((Matrix.isUnit_iff_isUnit_det _).mp (Matrix.linearIndependent_rows_iff_isUnit.mp hrow)).ne_zero
+    ((Matrix.isUnit_iff_isUnit_det _).mp (Matrix.linearIndependent_row_iff_isUnit.mp hrow)).ne_zero
   have hdetZ : g.det ≠ 0 := by
     intro h0
     apply hdetQ
@@ -2210,7 +2210,7 @@ private theorem exists_isGenericForProjections_map_aux (k : Type u) [Field k]
   have hfinord : ∀ h : Y.functionField, {q | Order.coheight q = 1 ∧ Y.ord h q ≠ 0}.Finite := by
     intro h
     by_cases h0 : h = 0
-    · convert Set.finite_empty
+    · convert Set.finite_empty using 1
       ext q
       simp [h0]
     · exact finite_setOf_ord_ne_zero h0
@@ -2281,7 +2281,7 @@ private theorem exists_isGenericForProjections_map_aux (k : Type u) [Field k]
         (hφfin a b ha hb) hqW hq
       refine ⟨(MvPolynomial.aeval ![ι₁ (x a / x 0), ι₂ (x b / x 0)] G)⁻¹, inv_ne_zero hG0,
         fun _ _ _ => ⟨IntermediateField.inv_mem _ (hAL a b G), ?_⟩⟩
-      rw [Stacks.Chow.ord_inv_functionField hG0]
+      rw [Scheme.ord_inv]
       omega
     · by_cases h1 : 0 ≤ Y.ord (ι₁ (x a / x 0)) q
       · by_cases h2 : 0 ≤ Y.ord (ι₂ (x b / x 0)) q
@@ -2575,7 +2575,7 @@ private theorem exists_isGenericForProjections_map_aux (k : Type u) [Field k]
       (GG a b q') := ⟨_, rfl⟩
     rw [← hhdef] at hG0 hGpos
     refine ⟨h⁻¹, hhdef ▸ IntermediateField.inv_mem _ (hAL a b _), ?_, ?_⟩
-    · rw [Stacks.Chow.ord_inv_functionField hG0]
+    · rw [Scheme.ord_inv]
       have hle : Y.ord h q ≤ 0 := by
         by_contra hpos
         exact hqsep ⟨hq1, a, b, q', hq', hhdef ▸ lt_of_not_ge hpos⟩
@@ -2585,7 +2585,7 @@ private theorem exists_isGenericForProjections_map_aux (k : Type u) [Field k]
         rw [Scheme.algebraMap_germ_eq_germToFunctionField, hhdef]
         exact hφK a b ha hb _
       omega
-    · rw [Stacks.Chow.ord_inv_functionField hG0]
+    · rw [Scheme.ord_inv]
       omega
   · intro a b ha hb i hi q hq
     rw [hfy'ℓ] at hq

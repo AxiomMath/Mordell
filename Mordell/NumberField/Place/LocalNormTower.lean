@@ -23,7 +23,7 @@ multiplication by `x` on the `k_v`-vector space `K_w` is the scalar `x`, so
 
 The statement is the conjunction of the finite and the infinite case. At infinite places the
 completions are `NumberField.InfinitePlace.Completion`, and the embeddings `ℚ_p → k_v → K_w`
-and `ℚ_p → K_w` are Mathlib's `NumberField.LiesOver.completionMap`. At finite places the
+and `ℚ_p → K_w` are Mathlib's `AbsoluteValue.Completion.map`. At finite places the
 completions are the adic completions, and the embeddings `ψ : ℚ_p → k_v` and `φ : k_v → K_w` are
 given as the continuous ring homomorphisms extending `ℚ → k → k_v` and `k → K → K_w`, as in
 `Faltings.NumberFieldPlace.localDegree`; `K_w` is a `ℚ_p`-algebra through `φ ∘ ψ`.
@@ -73,27 +73,8 @@ private theorem localDegree_inl_eq_finrank {k K : Type*} [Field k] [NumberField 
     refine ((FinitePlace.maximalIdeal v).denseRange_algebraMap k).equalizer hc hφc ?_
     funext y
     simp only [Function.comp_apply, hk, hφk]
-  simp only [NumberFieldPlace.localDegree, dif_pos hex]
+  simp only [NumberFieldPlace.localDegree, dite_eq_left hex]
   rw [e]
-
-/-- For places `u ∣ v ∣ w` (with `w ∣ u`) of a tower `K → L → M`, the composite of the induced
-maps of completions is the induced map `u.Completion → w.Completion`, by density of `K`. -/
-private theorem completionMap_comp {K L M : Type*} [Field K] [Field L] [Field M]
-    [Algebra K L] [Algebra L M] [Algebra K M] [IsScalarTower K L M]
-    {u : InfinitePlace K} {v : InfinitePlace L} {w : InfinitePlace M}
-    [v.LiesOver u] [w.LiesOver v] [w.LiesOver u] :
-    (LiesOver.completionMap (v := v) (w := w)).comp (LiesOver.completionMap (v := u) (w := v)) =
-      LiesOver.completionMap (v := u) (w := w) := by
-  apply RingHom.coe_inj
-  refine (InfinitePlace.Completion.denseRange_coe u).equalizer
-    ((LiesOver.continuous_completionMap v w).comp (LiesOver.continuous_completionMap u v))
-    (LiesOver.continuous_completionMap u w) ?_
-  funext x
-  simp only [Function.comp_apply, RingHom.coe_comp, LiesOver.completionMap_coe]
-  congr 2
-  apply (WithAbs.equiv w.1).injective
-  simp [WithAbs.algebraMap_left_apply, WithAbs.algebraMap_right_apply,
-    ← IsScalarTower.algebraMap_apply]
 
 /-- **Local norms in a tower.** Let `k ⊆ K` be number fields, `v` a place of `k` over the place `p`
 of `ℚ` and `w` a place of `K` over `v`. For `x ∈ k_v`,
@@ -102,7 +83,7 @@ of `ℚ` and `w` a place of `K` over `v`. For `x ∈ k_v`,
 
 At finite places the embeddings `ψ : ℚ_p → k_v` and `φ : k_v → K_w` are the continuous ring
 homomorphisms extending `ℚ → k → k_v` and `k → K → K_w`; at infinite places they are
-`NumberField.LiesOver.completionMap`. -/
+`AbsoluteValue.Completion.map`. -/
 @[faltings "lem_ht_local_norm_tower"]
 theorem NumberFieldPlace.norm_completion_eq_norm_pow_localDegree {k K : Type*} [Field k] [NumberField k]
     [Field K] [NumberField K] [Algebra k K] :
@@ -147,8 +128,6 @@ theorem NumberFieldPlace.norm_completion_eq_norm_pow_localDegree {k K : Type*} [
   · haveI : v.LiesOver p := hvp
     haveI : w.LiesOver v := hwv
     haveI : w.LiesOver p := hwp
-    haveI : IsScalarTower p.Completion v.Completion w.Completion :=
-      .of_algebraMap_eq fun y => (RingHom.congr_fun completionMap_comp y).symm
     exact norm_algebraMap_of_isScalarTower (R := p.Completion) x
 
 end Faltings

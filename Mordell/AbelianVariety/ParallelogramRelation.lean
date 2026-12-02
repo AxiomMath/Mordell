@@ -39,6 +39,10 @@ of rational classes along `f` is the base change to `ℚ` of
 * [B] E. Bombieri, *The Mordell conjecture revisited*, Sec. 2.
 -/
 
+attribute [local instance high]
+  CategoryTheory.GrothendieckTopology.hasSheafify_addCommGrpCat_diagonal
+  CategoryTheory.GrothendieckTopology.wEqualsLocallyBijective_addCommGrpCat_diagonal
+
 @[expose] public section
 
 open CategoryTheory AlgebraicGeometry MonoidalCategory CartesianMonoidalCategory MonObj
@@ -82,11 +86,9 @@ private lemma schemePullbackClassHom_parallelogram (k : Type u) [Field k]
         Stacks.Picard.schemePullbackClassHom (snd A A).left
           (x + Stacks.Picard.schemePullbackClassHom ι[A].left x) := by
   have h := schemePullbackClassHom_cube k A x (fst A A) (snd A A) (snd A A)⁻¹
-  rw [mul_inv_cancel, mul_inv_cancel_right, ← div_eq_mul_inv, Hom.inv_def,
-    ← schemePullbackClassHom_comp_left, schemePullbackClassHom_one] at h
-  have h' := h.trans (add_zero _)
-  rw [map_add]
-  exact h'.symm.trans (add_assoc _ _ _)
+  simp only [mul_inv_cancel_right, mul_inv_cancel, schemePullbackClassHom_one, add_zero] at h
+  simpa only [map_add, add_assoc, div_eq_mul_inv, Hom.inv_def,
+    ← schemePullbackClassHom_comp_left] using h.symm
 
 /-- **Parallelogram relation for classes.** For an abelian variety `A` over `k` and a class
 `c ∈ Pic(A) ⊗ ℚ`, in `Pic(A × A) ⊗ ℚ`
@@ -104,8 +106,7 @@ theorem pullback_add_add_pullback_sub_eq (k : Type u) [Field k]
     2 • (Stacks.Picard.schemePullbackClassHom (fst A A).left).toIntLinearMap.baseChange ℚ c +
       (Stacks.Picard.schemePullbackClassHom (snd A A).left).toIntLinearMap.baseChange ℚ
         (c + (Stacks.Picard.schemePullbackClassHom ι[A].left).toIntLinearMap.baseChange ℚ c) := by
-  induction c using TensorProduct.induction_on with
-  | zero => simp only [LinearMap.map_zero, zero_add, add_zero, smul_zero]
+  induction c using TensorProduct.inductionOn with
   | tmul q x =>
     simp only [LinearMap.baseChange_tmul, AddMonoidHom.coe_toIntLinearMap,
       ← TensorProduct.tmul_add, schemePullbackClassHom_parallelogram, two_nsmul]
@@ -193,8 +194,7 @@ theorem multiplication_pullback (k : Type u) [Field k] (A : Over (Spec (CommRing
         (((n : ℚ) ^ 2 - n) / 2) •
           (Stacks.Picard.schemePullbackClassHom
             ((𝟙 A : A ⟶ A) ^ (-1 : ℤ)).left).toIntLinearMap.baseChange ℚ c := by
-  induction c using TensorProduct.induction_on with
-  | zero => simp
+  induction c using TensorProduct.inductionOn with
   | tmul q x =>
     rw [show ((n : ℚ) ^ 2 - n) / 2 = Stacks.Groupoids.triangularNumber (-n) by
         rw [triangularNumber_cast]; push_cast; ring, ← triangularNumber_cast,

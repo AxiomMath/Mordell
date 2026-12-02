@@ -88,7 +88,7 @@ private lemma isAmpleClass_of_isAmple {k : Type u} [Field k] {X : Scheme.{u}}
 /-- A reduced ideal sheaf with the support of a prime divisor is the ideal sheaf of that prime
 divisor. -/
 private lemma PrimeDivisor.idealSheaf_eq_of_support_eq {X : Scheme.{u}}
-    (Z : Stacks.Divisors.PrimeDivisor X) {D : X.IdealSheafData} (hrad : D.radical = D)
+    (Z : AlgebraicGeometry.PrimeDivisor X) {D : X.IdealSheafData} (hrad : D.radical = D)
     (hsupp : D.support = Z.support) : Z.idealSheaf = D := by
   have : IsIntegral Z.idealSheaf.subscheme := Z.integral
   have hZrad : Z.idealSheaf.radical = Z.idealSheaf := by

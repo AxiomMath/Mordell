@@ -188,8 +188,7 @@ private theorem finrank_adjoin_tmul_eq_mul {k K₁ K₂ M : Type*} [Field k] [Fi
     simp
   have hAE : ∀ a ∈ A, ψ a ∈ E := by
     rintro _ ⟨z, rfl⟩
-    induction z using TensorProduct.induction_on with
-    | zero => simp
+    induction z using TensorProduct.inductionOn with
     | tmul p q =>
       have : (Algebra.TensorProduct.map P.val Q.val (p ⊗ₜ q) : K₁ ⊗[k] K₂) =
           ((p : K₁) ⊗ₜ (1 : K₂)) * ((1 : K₁) ⊗ₜ (q : K₂)) := by simp

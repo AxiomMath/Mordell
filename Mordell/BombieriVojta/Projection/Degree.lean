@@ -136,7 +136,7 @@ public lemma toNat_ord_div_eq [IsIntegral C] {g h : C.functionField} (hg : g ≠
     {Q : C} {d : ℤ} (hgd : 0 ≤ C.ord g Q + d) (hhd : 0 ≤ C.ord h Q + d)
     (hgh : ¬(0 < C.ord h Q + d ∧ 0 < C.ord g Q + d)) :
     ((C.ord (g / h) Q).toNat : ℤ) = C.ord g Q + d := by
-  rw [div_eq_mul_inv, Scheme.ord_mul hg (inv_ne_zero hh), Stacks.Chow.ord_inv_functionField hh]
+  rw [div_eq_mul_inv, Scheme.ord_mul hg (inv_ne_zero hh), Scheme.ord_inv]
   omega
 
 variable [CharZero k] [IsProjectiveVariety k f] [Smooth f] [GeometricallyIntegral f]
@@ -179,7 +179,7 @@ public lemma finsum_ord_mul_residueDegree_eq_zero_of_notMem_range (g : C.functio
       ((C.ord g Q).toNat : ℤ) * f.residueDegree Q -
         ((C.ord g⁻¹ Q).toNat : ℤ) * f.residueDegree Q := by
     funext Q
-    rw [Stacks.Chow.ord_inv_functionField hg0, ← sub_mul, Int.toNat_sub_toNat_neg]
+    rw [Scheme.ord_inv, ← sub_mul, Int.toNat_sub_toNat_neg]
   rw [hpt]
   refine ⟨(hA.union hB).subset (Function.support_sub _ _), ?_⟩
   rw [finsum_sub_distrib hA hB, ← h1, ← h2, hadj, sub_self]

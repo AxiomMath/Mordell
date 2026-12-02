@@ -117,10 +117,8 @@ private theorem lmul_res {Y : Scheme.{u}} {V W : Y.Opens} (i : W ⟶ V) (A B : Y
     Stacks.SheafInternalHom.schemeMonoidalCategory
   refine (PresheafOfModules.naturality_apply (Stacks.SheafOfModules.tensorObjIso Y.presheaf
       (Stacks.SheafInternalHom.isSheaf_structureRingPresheaf Y) A B).inv.val i.op _).symm.trans ?_
-  exact congrArg _ (PresheafOfModules.naturality_apply
-    (Stacks.SheafOfModules.TensorSheafification.toSheafify Y.presheaf
-      (Stacks.SheafInternalHom.isSheaf_structureRingPresheaf Y) (A.val ⊗ B.val)) i.op
-    (a ⊗ₜ b)).symm
+  exact congrArg _ (Stacks.AlgebraicGeometry.GradedAlgebraTwist.tensorSectionsAt_naturality
+    Y.presheaf (Stacks.SheafInternalHom.isSheaf_structureRingPresheaf Y) A B i.op a b)
 
 private theorem lmul_smul_left {Y : Scheme.{u}} (V : Y.Opens) (A B : Y.Modules) (r : Γ(Y, V))
     (a : Γ(A, V)) (b : Γ(B, V)) :
@@ -131,9 +129,8 @@ private theorem lmul_smul_left {Y : Scheme.{u}} (V : Y.Opens) (A B : Y.Modules) 
       (Stacks.SheafInternalHom.isSheaf_structureRingPresheaf Y)
       A B).inv.val.app (op V)).hom.map_smul
       r _)
-  exact congrArg _ (((Stacks.SheafOfModules.TensorSheafification.toSheafify Y.presheaf
-      (Stacks.SheafInternalHom.isSheaf_structureRingPresheaf Y) (A.val ⊗ B.val)).app
-      (op V)).hom.map_smul r (a ⊗ₜ b))
+  exact congrArg _ (Stacks.AlgebraicGeometry.GradedAlgebraTwist.tensorSectionsAt_smul_left
+    Y.presheaf (Stacks.SheafInternalHom.isSheaf_structureRingPresheaf Y) (op V) A B r a b)
 
 private theorem lmul_smul_right {Y : Scheme.{u}} (V : Y.Opens) (A B : Y.Modules) (r : Γ(Y, V))
     (a : Γ(A, V)) (b : Γ(B, V)) :
@@ -571,7 +568,7 @@ private theorem twistMul_yinv_eq (r d : ℕ) (i : Fin (r + 1)) :
       Stacks.AlgebraicGeometry.ProjInvertibleLocus.ratioSection 𝒜 (p := MvPolynomial.X 0)
         (q := 1) (e := 0) (d := 1) (n := -(d : ℤ)) (c := -(d : ℤ))
         ((MvPolynomial.mem_homogeneousSubmodule _ _).2 (MvPolynomial.isHomogeneous_X _ _))
-        (SetLike.one_mem_graded _) (by simp) (W := D₀) (by rw [mul_one]; exact le_rfl)
+        (SetLike.one_mem_graded _) (by simp) (W := D₀) (by rw [mul_one])
     let μQ : (T (-(d : ℤ)) ⊗ T d : (projectiveSpaceAtUniverse.{u} r).Modules) ⟶ T 0 :=
       (Stacks.AmplePullbackPart1.tensorIsoTensorModules (projectiveSpaceAtUniverse.{u} r)
         (T (-(d : ℤ))) (T d)).hom ≫

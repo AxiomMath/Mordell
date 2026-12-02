@@ -60,16 +60,16 @@ private lemma exists_isHeightOfClass_nonneg_of_isAmpleClass [Algebra ℚ k]
     {c : X.picardGroup ⊗[ℤ] ℚ} (hc : IsAmpleClass f c) :
     ∃ g, IsHeightOfClass f c g ∧ ∀ x, 0 ≤ g x := by
   obtain ⟨e, L, hL, he, ⟨e', he', n, φ, ⟨ι⟩⟩, hec⟩ := hc
-  have hcl : embeddingClass f (FreeAbelianGroup.of ⟨n, φ⟩) = e' • X.picardClass L hL := by
+  have hcl : embeddingClass f (FreeAddCommGroup.of ⟨n, φ⟩) = e' • X.picardClass L hL := by
     rw [embeddingClass_apply_of, ← picardClass_tensorPowModule]
     exact (X.picardClass_eq_iff _ _ _ _).2 ⟨ι.symm⟩
   have hm : (((e * e').toNat : ℕ) : ℤ) = e * e' := Int.toNat_of_nonneg (by positivity)
   refine ⟨fun x => (((e * e').toNat : ℕ) : ℝ)⁻¹ *
-      EmbeddingGroup.height f (FreeAbelianGroup.of ⟨n, φ⟩) x,
-    ⟨(e * e').toNat, FreeAbelianGroup.of ⟨n, φ⟩, Int.lt_toNat.2 (by positivity), ?_, 0,
+      EmbeddingGroup.height f (FreeAddCommGroup.of ⟨n, φ⟩) x,
+    ⟨(e * e').toNat, FreeAddCommGroup.of ⟨n, φ⟩, Int.lt_toNat.2 (by positivity), ?_, 0,
       fun x => by simp⟩, fun x => ?_⟩
   · rw [hcl, ← natCast_zsmul, hm, mul_comm, mul_smul, hec, TensorProduct.smul_tmul']
-  · simp only [EmbeddingGroup.height, FreeAbelianGroup.lift_apply_of]
+  · simp only [EmbeddingGroup.height, FreeAddCommGroup.lift_apply_of]
     exact mul_nonneg (by positivity) (weilHeight_nonneg _)
 
 end

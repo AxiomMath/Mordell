@@ -6,7 +6,7 @@ public import StacksFrontier.AlgebraicGeometry.EtaleCohomology.Curves.ClosedPoin
 public import StacksFrontier.AlgebraicGeometry.Picard.SmoothCurveLocalDimension
 public import StacksFrontier.AlgebraicGeometry.EtaleCohomology.HenselianRings.EtaleLocalRingBaseChange
 public import StacksFrontier.AlgebraicGeometry.Variety.Smooth.RegularStalk
-public import StacksFrontier.AlgebraicGeometry.Chow.Vocabulary.PrincipalCycleSupplement
+public import StacksFrontier.AlgebraicGeometry.Chow.Vocabulary.PrincipalCycle
 public import StacksFrontier.AlgebraicGeometry.Constructions.ProjectiveSpaceCharts
 public import Mordell.AlgebraicGeometry.ProjectiveSpace.GenericPoint
 public import Mordell.BombieriVojta.Projection.Degree

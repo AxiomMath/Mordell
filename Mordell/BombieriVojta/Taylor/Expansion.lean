@@ -436,7 +436,7 @@ theorem eval_map_sub_eval_map_mem (c : K →+* R) (ϖ ϖ' : R) {n : ℕ}
     (k := 0) (n := n) (map c (P - Q)) fun e he ↦ by
       refine ⟨by simp, ?_⟩
       by_contra hlt
-      rw [MvPolynomial.mem_support_iff, MvPolynomial.coeff_map, MvPolynomial.coeff_sub,
+      rw [MvPolynomial.mem_support_iff, MvPolynomial.coeff_map, AddMonoidAlgebra.coeff_sub_apply,
         h e (not_le.1 hlt), sub_self, map_zero] at he
       exact he rfl
   simpa using this
@@ -529,22 +529,23 @@ theorem exists_eval_map_sub_mem_succ [IsLocalRing R] {ϖ ϖ' : R}
     rw [heq, add_comm n 1]
     refine eval_mem_pow_of_le_degree (maximalIdeal R) ![ϖ, ϖ']
       (hϖ ▸ vecCons_mem_span_pair ϖ ϖ') _ fun e he ↦ ⟨?_, ?_⟩
-    · rw [pow_one, MvPolynomial.coeff_sub, MvPolynomial.coeff_map, RingHom.comp_apply]
+    · rw [pow_one, AddMonoidAlgebra.coeff_sub_apply, MvPolynomial.coeff_map, RingHom.comp_apply]
       by_contra hy
       have hu := (IsLocalRing.notMem_maximalIdeal.1 hy).map ev
       rw [map_sub, hev, sub_self] at hu
       exact not_isUnit_zero hu
     · have hne : P.coeff e ≠ 0 := by
         intro h0
-        rw [MvPolynomial.mem_support_iff, MvPolynomial.coeff_sub, MvPolynomial.coeff_map, h0,
-          map_zero, sub_zero] at he
+        rw [MvPolynomial.mem_support_iff, AddMonoidAlgebra.coeff_sub_apply, MvPolynomial.coeff_map,
+          h0, map_zero, sub_zero] at he
         exact he rfl
       rw [Finsupp.degree_eq_weight_one]
       exact (hP hne).ge
   · have : P.coeff e = 0 := by
       by_contra h0
       exact he (by rw [Finsupp.degree_eq_weight_one]; exact hP h0)
-    rw [MvPolynomial.coeff_add, MvPolynomial.coeff_map, this, map_zero, add_zero]
+    rw [AddMonoidAlgebra.coeff_add, Finsupp.add_apply, MvPolynomial.coeff_map, this, map_zero,
+      add_zero]
 
 /-- Every element of a local ring with maximal ideal `(ϖ, ϖ')` is congruent modulo `𝔪 ^ n` to the
 value of a polynomial over `K`, when `K` maps onto the residue field. -/
@@ -575,12 +576,12 @@ theorem exists_isExpansion₂ [IsLocalRing R] {ϖ ϖ' : R}
         {G : MvPolynomial (Fin 2) K // f - eval ![ϖ, ϖ'] (map c G) ∈ maximalIdeal R ^ n})
       ⟨0, by simp⟩ (fun n G ↦ ⟨g n G.1 G.2, (hg n G.1 G.2).1⟩) n
   have hstab : ∀ (e : Fin 2 →₀ ℕ) (k : ℕ), e.degree + 1 ≤ k →
-      (seq k).1.coeff e = (seq (e.degree + 1)).1.coeff e := by
+      (seq k).val.coeff e = (seq (e.degree + 1)).val.coeff e := by
     intro e k hk
     induction k, hk using Nat.le_induction with
     | base => rfl
     | succ k hk ih => exact ((hg k _ _).2 e (by omega)).trans ih
-  let F : MvPowerSeries (Fin 2) K := fun e ↦ (seq (e.degree + 1)).1.coeff e
+  let F : MvPowerSeries (Fin 2) K := fun e ↦ (seq (e.degree + 1)).val.coeff e
   refine ⟨F, (isExpansion₂_iff _ _ _ _ _).2 fun n ↦ ?_⟩
   rw [← sub_add_sub_cancel _ (eval ![ϖ, ϖ'] (map c (seq n).1))]
   refine add_mem (hϖ ▸ (seq n).2) (eval_map_sub_eval_map_mem c ϖ ϖ' _ _ fun e he ↦ ?_)
@@ -637,9 +638,9 @@ private theorem coeff_mem_maximalIdeal_of_isHomogeneous [IsRegularLocalRing R]
     exact hev
   have hP0 : P.map (Ideal.Quotient.mk (maximalIdeal R)) = 0 :=
     hinj (hzero.trans (map_zero _).symm)
-  have : (P.map (Ideal.Quotient.mk (maximalIdeal R))).coeff e = 0 := by
-    rw [hP0, AddMonoidAlgebra.coeff_zero, Finsupp.coe_zero, Pi.zero_apply]
-  rwa [MvPolynomial.coeff_map, Ideal.Quotient.eq_zero_iff_mem] at this
+  have := MvPolynomial.ext_iff.1 hP0 e
+  rwa [MvPolynomial.coeff_map, AddMonoidAlgebra.coeff_zero, Finsupp.zero_apply,
+    Ideal.Quotient.eq_zero_iff_mem] at this
 
 /-- A constant `c k` in the maximal ideal is zero. -/
 private theorem eq_zero_of_map_mem_maximalIdeal [IsLocalRing R] (c : K →+* R) {k : K}
@@ -668,7 +669,7 @@ theorem coeff_eq_zero_of_eval_map_mem [IsRegularLocalRing R]
       (hϖ ▸ vecCons_mem_span_pair ϖ ϖ') (k := 0) (n := d + 1) (H - A) fun e he ↦ by
         refine ⟨by simp, ?_⟩
         by_contra hlt
-        rw [MvPolynomial.mem_support_iff, MvPolynomial.coeff_sub, hA,
+        rw [MvPolynomial.mem_support_iff, AddMonoidAlgebra.coeff_sub_apply, hA,
           MvPolynomial.coeff_homogeneousComponent] at he
         rcases Nat.lt_succ_iff_lt_or_eq.1 (not_le.1 hlt) with hlt' | heq
         · rw [ite_eq_right hlt'.ne, sub_zero, hH, MvPolynomial.coeff_map,
@@ -702,8 +703,8 @@ theorem IsExpansion₂.unique [IsRegularLocalRing R] (hdim : ringKrullDim R = 2)
     convert sub_mem (hF (e.degree + 1)) (hG (e.degree + 1)) using 1
     ring
   have := coeff_eq_zero_of_eval_map_mem hdim hϖ c _ hmem e hlt
-  rw [MvPolynomial.coeff_sub, coeff_boxTrunc_of_degree_lt _ hlt, coeff_boxTrunc_of_degree_lt _ hlt,
-    sub_eq_zero] at this
+  rw [AddMonoidAlgebra.coeff_sub_apply, coeff_boxTrunc_of_degree_lt _ hlt,
+    coeff_boxTrunc_of_degree_lt _ hlt, sub_eq_zero] at this
   exact this.symm
 
 end Regular

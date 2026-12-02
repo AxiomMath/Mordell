@@ -57,6 +57,13 @@ parallelogram laws at `x = y`.
 * [Lang, *Fundamentals of Diophantine geometry*], Chapter 5.
 -/
 
+-- The Picard-group instances need these sheafification facts on the Zariski site. Found through
+-- Mathlib's plus construction they are slow, so the diagonal shortcuts are used, as in
+-- `Mordell.AbelianVariety.ParallelogramRelation`.
+attribute [local instance high]
+  CategoryTheory.GrothendieckTopology.hasSheafify_addCommGrpCat_diagonal
+  CategoryTheory.GrothendieckTopology.wEqualsLocallyBijective_addCommGrpCat_diagonal
+
 @[expose] public section
 
 open CategoryTheory CategoryTheory.Limits AlgebraicGeometry MonoidalCategory
@@ -181,8 +188,7 @@ lemma comm_baseChange {M N : Type*} [AddCommGroup M] [AddCommGroup N]
     (φ : M →ₗ[ℤ] N) (c : ℚ ⊗[ℤ] M) :
     TensorProduct.comm ℤ ℚ N (φ.baseChange ℚ c) =
       φ.rTensor ℚ (TensorProduct.comm ℤ ℚ M c) := by
-  induction c using TensorProduct.induction_on with
-  | zero => simp
+  induction c using TensorProduct.inductionOn with
   | tmul a m => simp
   | add a b ha hb => simp only [map_add, ha, hb]
 

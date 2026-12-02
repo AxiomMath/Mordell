@@ -57,7 +57,7 @@ coordinates of `(Φ₁ ⊗ Φ₂)(p)` are computed: on the chart `D₊(Z_{ij})` 
 
 The combination is an indexed family `φ : ι → Σ n, ProjectiveEmbedding f n` over a nonempty
 finite type `ι` with coefficients `c : ι → ℕ`, all positive; the `φ i` need not be distinct.
-The embedding `Φ_γ` is the generator `FreeAbelianGroup.of ⟨N, Φ⟩` of `Emb(X)`, and the two
+The embedding `Φ_γ` is the generator `FreeAddCommGroup.of ⟨N, Φ⟩` of `Emb(X)`, and the two
 equalities are those of `Faltings.EmbeddingGroup.height` and `Faltings.embeddingClass` on it.
 
 The multiple `nᵢ φᵢ` is realized by the Segre product of `nᵢ` copies of `φᵢ` rather than by the
@@ -100,9 +100,9 @@ private theorem exists_height_add_embeddingClass_add [Algebra ℚ k] [Algebra.Is
     {r m : ℕ} (Φ₁ : Faltings.ProjectiveEmbedding f r) (Φ₂ : Faltings.ProjectiveEmbedding f m) :
     ∃ Φ : Faltings.ProjectiveEmbedding f (r * m + r + m),
       Φ.height = Φ₁.height + Φ₂.height ∧
-      Faltings.embeddingClass f (FreeAbelianGroup.of ⟨_, Φ⟩) =
-        Faltings.embeddingClass f (FreeAbelianGroup.of ⟨_, Φ₁⟩) +
-          Faltings.embeddingClass f (FreeAbelianGroup.of ⟨_, Φ₂⟩) := by
+      Faltings.embeddingClass f (FreeAddCommGroup.of ⟨_, Φ⟩) =
+        Faltings.embeddingClass f (FreeAddCommGroup.of ⟨_, Φ₁⟩) +
+          Faltings.embeddingClass f (FreeAddCommGroup.of ⟨_, Φ₂⟩) := by
   have h : Φ₁.hom ≫ projectiveSpaceOver r (Spec (.of k)) ↘ Spec (.of k) =
       Φ₂.hom ≫ projectiveSpaceOver m (Spec (.of k)) ↘ Spec (.of k) :=
     Φ₁.hom_over.trans Φ₂.hom_over.symm
@@ -119,7 +119,7 @@ private theorem exists_height_add_embeddingClass_add [Algebra ℚ k] [Algebra.Is
       (by rw [Category.assoc, Φ₁.hom_over, p.2]) (by rw [Category.assoc, Φ₂.hom_over, p.2])
     rw [h1, h2, h3]
     exact weilHeight_mk_mul_comp_equiv _ P Q hP hQ hPQ
-  · simp only [embeddingClass, FreeAbelianGroup.lift_apply_of]
+  · simp only [embeddingClass, FreeAddCommGroup.lift_apply_of]
     obtain ⟨α⟩ := Faltings.nonempty_pullback_segreProduct_projectiveSpaceTwistingSheaf_iso
       Φ₁.hom Φ₂.hom h
     rw [← hΦ] at α
@@ -144,14 +144,14 @@ private theorem exists_height_eq_sum_embeddingClass_eq_sum
     (l : List (Σ n : ℕ, Faltings.ProjectiveEmbedding f n)) (hl : l ≠ []) :
     ∃ (N : ℕ) (Φ : Faltings.ProjectiveEmbedding f N),
       Φ.height = (l.map fun e => e.2.height).sum ∧
-      Faltings.embeddingClass f (FreeAbelianGroup.of ⟨N, Φ⟩) =
-        (l.map fun e => Faltings.embeddingClass f (FreeAbelianGroup.of e)).sum := by
+      Faltings.embeddingClass f (FreeAddCommGroup.of ⟨N, Φ⟩) =
+        (l.map fun e => Faltings.embeddingClass f (FreeAddCommGroup.of e)).sum := by
   induction l with
   | nil => exact absurd rfl hl
   | cons e t ih =>
     by_cases ht : t = []
     · subst ht
-      exact ⟨e.1, e.2, by simp, by simp; exact (add_zero _).symm⟩
+      exact ⟨e.1, e.2, by simp, by simp⟩
     · obtain ⟨N, Φ, h1, h2⟩ := ih ht
       obtain ⟨Ψ, h3, h4⟩ := exists_height_add_embeddingClass_add e.2 Φ
       exact ⟨_, Ψ, by rw [h3, h1, List.map_cons, List.sum_cons],
@@ -186,14 +186,14 @@ theorem EmbeddingGroup.exists_projectiveEmbedding_height_eq_and_embeddingClass_e
     {ι : Type v} [Fintype ι] [Nonempty ι] (φ : ι → Σ n : ℕ, ProjectiveEmbedding f n)
     (c : ι → ℕ) (hc : ∀ i, 0 < c i) :
     ∃ (N : ℕ) (Φ : ProjectiveEmbedding f N),
-      Φ.height = EmbeddingGroup.height f (∑ i, c i • FreeAbelianGroup.of (φ i)) ∧
-      embeddingClass f (FreeAbelianGroup.of ⟨N, Φ⟩) =
-        embeddingClass f (∑ i, c i • FreeAbelianGroup.of (φ i)) := by
+      Φ.height = EmbeddingGroup.height f (∑ i, c i • FreeAddCommGroup.of (φ i)) ∧
+      embeddingClass f (FreeAddCommGroup.of ⟨N, Φ⟩) =
+        embeddingClass f (∑ i, c i • FreeAddCommGroup.of (φ i)) := by
   obtain ⟨N, Φ, h1, h2⟩ := exists_height_eq_sum_embeddingClass_eq_sum _
     (flatMap_replicate_ne_nil φ c hc)
   refine ⟨N, Φ, ?_, ?_⟩
   · rw [h1, sum_map_flatMap_replicate, map_sum]
-    simp only [map_nsmul, EmbeddingGroup.height, FreeAbelianGroup.lift_apply_of]
+    simp only [map_nsmul, EmbeddingGroup.height, FreeAddCommGroup.lift_apply_of]
   · rw [h2, sum_map_flatMap_replicate, map_sum]
     exact Finset.sum_congr rfl fun i _ => (map_nsmul _ _ _).symm
 

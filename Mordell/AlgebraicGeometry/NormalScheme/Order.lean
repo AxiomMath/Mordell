@@ -6,7 +6,7 @@ public import StacksFrontier.AlgebraicGeometry.EtaleCohomology.Curves.ClosedPoin
 public import StacksFrontier.AlgebraicGeometry.Picard.SmoothCurveLocalDimension
 public import StacksFrontier.AlgebraicGeometry.EtaleCohomology.HenselianRings.EtaleLocalRingBaseChange
 public import StacksFrontier.AlgebraicGeometry.Variety.Smooth.RegularStalk
-public import StacksFrontier.AlgebraicGeometry.Chow.Vocabulary.PrincipalCycleSupplement
+public import StacksFrontier.AlgebraicGeometry.Chow.Vocabulary.PrincipalCycle
 public import StacksFrontier.AlgebraicGeometry.Constructions.ProjectiveSpaceCharts
 public import Mordell.AlgebraicGeometry.ProjectiveSpace.GenericPoint
 public import Mordell.BombieriVojta.Projection.Degree
@@ -431,7 +431,7 @@ end Proj
 public theorem ord_div {X : Scheme.{u}} [IsIntegral X] [IsLocallyNoetherian X]
     {g h : X.functionField} (hg : g ≠ 0) (hh : h ≠ 0) (w : X) :
     X.ord (g / h) w = X.ord g w - X.ord h w := by
-  rw [div_eq_mul_inv, Scheme.ord_mul hg (inv_ne_zero hh), Stacks.Chow.ord_inv_functionField hh]
+  rw [div_eq_mul_inv, Scheme.ord_mul hg (inv_ne_zero hh), Scheme.ord_inv]
   ring
 
 end Faltings

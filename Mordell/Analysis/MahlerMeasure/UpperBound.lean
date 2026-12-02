@@ -43,7 +43,7 @@ private lemma integral_e_pow_mul_conj_pow (a b : ℕ) :
   set c : ℂ := (((a : ℤ) - b : ℤ) : ℂ) * (2 * π * Complex.I) with hc
   have hpt : ∀ t : ℝ, e t ^ a * (starRingEnd ℂ) (e t) ^ b = Complex.exp (c * t) := by
     intro t
-    rw [← Complex.exp_conj, ← Complex.exp_nat_mul, ← Complex.exp_nat_mul, ← Complex.exp_add]
+    rw [← Complex.exp_conj, ← Complex.exp_natCast_mul, ← Complex.exp_natCast_mul, ← Complex.exp_add]
     congr 1
     simp only [hc, map_mul, Complex.conj_ofReal, Complex.conj_I, map_ofNat]
     push_cast; ring
@@ -71,7 +71,7 @@ private lemma integral_norm_sq {σ : Type*} [Fintype σ] (f : MvPolynomial σ �
     intro I J
     refine Integrable.mono' (integrable_const 1) (Continuous.aestronglyMeasurable ?_)
       (.of_forall fun θ ↦ ?_)
-    · exact continuous_finset_prod _ fun i _ ↦ by fun_prop
+    · exact continuous_finsetProd _ fun i _ ↦ by fun_prop
     · simp [hP, norm_prod, hnorm]
   have hPI : ∀ I J, ∫ θ, P I J θ ∂(Measure.pi fun _ : σ ↦ ν) = if I = J then 1 else 0 := by
     intro I J
@@ -92,13 +92,13 @@ private lemma integral_norm_sq {σ : Type*} [Fintype σ] (f : MvPolynomial σ �
   apply Complex.ofReal_injective
   rw [← integral_complex_ofReal]
   simp_rw [hexp]
-  rw [integral_finset_sum _ fun I _ ↦ integrable_finset_sum _ fun J _ ↦
+  rw [integral_finsetSum _ fun I _ ↦ integrable_finsetSum _ fun J _ ↦
     (hPint I J).const_mul _]
   push_cast
   refine Finset.sum_congr rfl fun I hI ↦ ?_
-  rw [integral_finset_sum _ fun J _ ↦ (hPint I J).const_mul _]
+  rw [integral_finsetSum _ fun J _ ↦ (hPint I J).const_mul _]
   simp_rw [integral_const_mul, hPI, mul_ite, mul_one, mul_zero]
-  rw [Finset.sum_ite_eq, if_pos hI, Complex.mul_conj']
+  rw [Finset.sum_ite_eq, ite_eq_left hI, Complex.mul_conj']
 
 /-- Counting monomials. -/
 private lemma card_support_le {σ : Type*} [Fintype σ] (f : MvPolynomial σ ℂ) :

@@ -61,8 +61,8 @@ embeddings `φ : X ⟶ ℙᵐ_k` and `ψ : X ⟶ ℙⁿ_k`. -/
 public theorem exists_embeddingClass_sub_eq {k : Type u} [Field k] {X : Scheme.{u}}
     (f : X ⟶ Spec (.of k)) [IsProjectiveVariety k f] [Smooth f] (c : X.picardGroup) :
     ∃ (m n : ℕ) (φ : ProjectiveEmbedding f m) (ψ : ProjectiveEmbedding f n),
-      embeddingClass f (FreeAbelianGroup.of ⟨n, ψ⟩) -
-        embeddingClass f (FreeAbelianGroup.of ⟨m, φ⟩) = c := by
+      embeddingClass f (FreeAddCommGroup.of ⟨n, ψ⟩) -
+        embeddingClass f (FreeAddCommGroup.of ⟨m, φ⟩) = c := by
   obtain ⟨n₀, i, hi, hif⟩ := (inferInstance : IsProjectiveVariety k f).isProjective
   let φ₀ : ProjectiveEmbedding f n₀ := ⟨i, hi, hif⟩
   obtain ⟨M, hM, rfl⟩ : ∃ (M : X.Modules) (hM : Stacks.Ample.IsInvertibleModule X M),

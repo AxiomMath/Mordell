@@ -1066,7 +1066,7 @@ private lemma familyFitting_le_idealSheaf [IsAlgClosed k]
     {ξ : Stacks.Picard.smallOfScheme (bc X.f A.J)} (hξ : ξ ∈ (degree X.f (hdimX X) A.J).ker)
     (hw : A.ι.app (op A.J) (show (relativePicZeroFunctor k X.f).obj (op A.J) from
       QuotientAddGroup.mk (⟨ξ, hξ⟩ : (degree X.f (hdimX X) A.J).ker)) = 𝟙 A.J)
-    (Z : Stacks.Divisors.PrimeDivisor A.J.left) (hZ : Z.support = thetaDivisor X A hg j hj) :
+    (Z : AlgebraicGeometry.PrimeDivisor A.J.left) (hZ : Z.support = thetaDivisor X A hg j hj) :
     familyFitting X.f U hU hUaff A.J.hom (Stacks.PicardCurve.rep
       (smallEquiv.{u} _ ξ + ((genus X.f : ℤ) - 1) •
         Stacks.Picard.schemePullbackClass (pullback.fst X.f A.J.hom) (classPt X x₀))) ≤
@@ -1099,7 +1099,7 @@ private lemma exists_degree_pullF_of_normalized [IsAlgClosed k]
     {ξ : Stacks.Picard.smallOfScheme (bc X.f A.J)} (hξ : ξ ∈ (degree X.f (hdimX X) A.J).ker)
     (hw : A.ι.app (op A.J) (show (relativePicZeroFunctor k X.f).obj (op A.J) from
       QuotientAddGroup.mk (⟨ξ, hξ⟩ : (degree X.f (hdimX X) A.J).ker)) = 𝟙 A.J)
-    (Z : Stacks.Divisors.PrimeDivisor A.J.left)
+    (Z : AlgebraicGeometry.PrimeDivisor A.J.left)
     [Stacks.Divisors.IsEffectiveCartierDivisor Z.idealSheaf]
     (hZ : Z.support = thetaDivisor X A hg j hj)
     (c : Stacks.Picard.ofScheme X.C) (hc : degree X.f (hdimX X) (ptT k) (zHom X c) = 0)
@@ -1524,7 +1524,7 @@ private lemma exists_isOpen_pullF_eq [IsAlgClosed k] (x₀ : {x : X.C // IsClose
     (hP : X.P = Finsupp.single x₀ 1)
     (hg : 1 ≤ genus X.f)
     (j : Over.mk X.f ⟶ A.J) (hj : IsAbelJacobiMap X A j)
-    (Z : Stacks.Divisors.PrimeDivisor A.J.left)
+    (Z : AlgebraicGeometry.PrimeDivisor A.J.left)
     [Stacks.Divisors.IsEffectiveCartierDivisor Z.idealSheaf]
     (hZ : Z.support = thetaDivisor X A hg j hj) :
     ∃ U : Set A.J.left, IsOpen U ∧ U.Nonempty ∧
@@ -1619,7 +1619,7 @@ public theorem schemePullbackClass_thetaDivisor_translate_eq [IsAlgClosed k]
         (show T ⟶ A.J from A.ι.app (op T) x) * (show T ⟶ A.J from A.ι.app (op T) y))
     (hg : 1 ≤ genus X.f)
     (j : Over.mk X.f ⟶ A.J) (hj : IsAbelJacobiMap X A j)
-    (Z : Stacks.Divisors.PrimeDivisor A.J.left)
+    (Z : AlgebraicGeometry.PrimeDivisor A.J.left)
     [Stacks.Divisors.IsEffectiveCartierDivisor Z.idealSheaf]
     (hZ : Z.support = thetaDivisor X A hg j hj)
     (D : {x : X.C // IsClosed ({x} : Set X.C)} →₀ ℤ) (hD₀ : 0 ≤ D)

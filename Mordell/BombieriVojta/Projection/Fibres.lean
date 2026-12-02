@@ -417,8 +417,9 @@ private lemma maximalIdeal_stalk_pointP1 {c : Fin 2 → k} (hc : c ≠ 0) {i : F
     (y : projectiveSpaceOver 1 (Spec (.of k))) (hy : y ∈ chartP1 (Spec (.of k)) i)
     (hyc : y ∈ Set.range (pointP1 hc)) :
     IsLocalRing.maximalIdeal ((projectiveSpaceOver 1 (Spec (.of k))).presheaf.stalk y) =
-      Ideal.span (Singleton.singleton ((projectiveSpaceOver 1 (Spec (.of k))).presheaf.germ
-        (chartP1 _ i) y hy (chartLinearForm _ (pointSections k c) i))) := by
+      Ideal.span
+        {(projectiveSpaceOver 1 (Spec (.of k))).presheaf.germ (chartP1 _ i) y hy
+          (chartLinearForm _ (pointSections k c) i)} := by
   obtain ⟨pt, rfl⟩ := hyc
   have hi := ne_zero_of_pointP1_mem hc pt hy
   have h := le_preimage_chartP1_pointP1 hc hi
@@ -653,7 +654,7 @@ public theorem pullback_projectionToProjectiveLine_point_eq_zeros (k : Type u) [
         (hratio m))
       (fun m => by fin_cases m <;> exact hmem _) (hG1 a.succ (Fin.succ_ne_zero a) Q hQ)
   have hordlin : C.ord (w * (x' i)⁻¹) Q = C.ord w Q + D Q := by
-    rw [Scheme.ord_mul hw (inv_ne_zero (hx' i)), ord_inv Q (hx' i)]
+    rw [Scheme.ord_mul hw (inv_ne_zero (hx' i)), Scheme.ord_inv Q (x' i)]
     omega
   have hlin0 : w * (x' i)⁻¹ ≠ 0 := mul_ne_zero hw (inv_ne_zero (hx' i))
   refine ⟨fun hyc ϖ hϖ => ?_, fun hyc => ?_⟩

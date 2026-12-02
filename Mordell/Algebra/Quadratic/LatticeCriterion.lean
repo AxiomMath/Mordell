@@ -160,8 +160,8 @@ theorem posDef_of_finite_setOf_le {Γ V : Type*} [AddCommGroup Γ] [Module.Finit
   have := Module.finitePresentation_of_finite ℤ Γ
   have := FinitePresentation.of_isBaseChange ι hι
   have hspan : span ℝ (Set.range ι) = ⊤ :=
-    eq_top_iff.2 fun w _ => hι.inductionOn w (motive := fun w => w ∈ span ℝ (Set.range ι))
-      (fun x => subset_span ⟨x, rfl⟩) (fun s _ hn => smul_mem _ s hn) (fun _ _ => add_mem)
+    eq_top_iff.2 fun w _ => hι.inductionOn w (fun x => subset_span ⟨x, rfl⟩)
+      (fun s _ hn => smul_mem _ s hn) (fun _ _ => add_mem)
   have hsymm : B = B.flip := LinearMap.ext_on_range hspan fun x =>
     LinearMap.ext_on_range hspan fun y => by simp [hB, hb]
   obtain ⟨v, hv⟩ := LinearMap.BilinForm.exists_orthogonal_basis (LinearMap.BilinForm.isSymm_iff.1
@@ -213,8 +213,7 @@ theorem exists_bilinForm_posDef_of_finite_setOf_le {Γ V : Type*} [AddCommGroup 
   have hB : ∀ x y, B (j x) (j y) = b x y := fun x y => by
     simp [B, he, g]
   have hspan : Submodule.span ℝ (Set.range j) = ⊤ :=
-    eq_top_iff.2 fun w _ =>
-      hj.inductionOn w (motive := fun w => w ∈ Submodule.span ℝ (Set.range j))
+    eq_top_iff.2 fun w _ => hj.inductionOn w
       (fun x => Submodule.subset_span ⟨x, rfl⟩)
       (fun s _ hn => Submodule.smul_mem _ s hn) (fun _ _ => Submodule.add_mem _)
   have hsymm : B.IsSymm := by

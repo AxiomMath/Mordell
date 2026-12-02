@@ -149,8 +149,7 @@ private theorem isDomain_tensorProduct_of_isFractionRing {k A K : Type*} [Field 
   have hden : ∀ z : K ⊗[k] K, ∃ (s t : nonZeroDivisors A) (w : A ⊗[k] A),
       z * (algebraMap A K s ⊗ₜ algebraMap A K t) = ι w := by
     intro z
-    induction z using TensorProduct.induction_on with
-    | zero => exact ⟨1, 1, 0, by simp⟩
+    induction z using TensorProduct.inductionOn with
     | tmul a b =>
       obtain ⟨x, s, hs, rfl⟩ := IsFractionRing.div_surjective (A := A) a
       obtain ⟨y, t, ht, rfl⟩ := IsFractionRing.div_surjective (A := A) b
@@ -192,8 +191,7 @@ private theorem tensorProduct_coe_ext {R A B S F G : Type*} [CommSemiring R] [Ad
     [FunLike G (A ⊗[R] B) S] [AddMonoidHomClass F (A ⊗[R] B) S] [AddMonoidHomClass G (A ⊗[R] B) S]
     (f : F) (g : G) (h : ∀ a b, f (a ⊗ₜ b) = g (a ⊗ₜ b)) : ⇑f = ⇑g := by
   funext z
-  induction z using TensorProduct.induction_on with
-  | zero => simp
+  induction z using TensorProduct.inductionOn with
   | tmul a b => exact h a b
   | add x y hx hy => simp only [map_add, hx, hy]
 

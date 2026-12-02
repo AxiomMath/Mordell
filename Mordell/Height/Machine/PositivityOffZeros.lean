@@ -143,9 +143,7 @@ private theorem resT_tmulSection_eq_smul (A B : X.Modules) (a : Γ(A, ⊤)) (b b
     (W : X.Opens) (c : Γ(X, W)) (h : resT W b = c • resT W b') :
     resT W (tmulSection A B a b) = c • resT W (tmulSection A B a b') := by
   rw [resT_tmulSection, resT_tmulSection, h]
-  let c' : X.toRingedSpace.presheaf.obj (Opposite.op W) := c
-  exact (congrArg _ ((TensorProduct.mk _ _ _ (resT W a)).map_smul c' (resT W b'))).trans
-    (map_smul _ c' _)
+  exact Stacks.Cohomology.Generators.toTensorSheafSection_smul_right X.toRingedSpace A B W c _ _
 
 end TensorSections
 

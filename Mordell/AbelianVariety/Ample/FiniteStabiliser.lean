@@ -115,7 +115,7 @@ private theorem exists_ne_specializes_of_not_isOpen {X : Type*} [TopologicalSpac
       · by_contra hne
         exact hy' (subset_closure ⟨hy, hne⟩)
     rw [this]
-    exact isClosed_closure.isOpen_compl.preimage continuous_subtype_val
+    exact isClosed_closure.isOpen_compl.preimage continuous_subtypeVal
   obtain ⟨S, hSf, hSc, hSi, hS⟩ :=
     NoetherianSpace.exists_finite_set_isClosed_irreducible (isClosed_closure (s := T))
   set S' : Set (Set X) := S \ {{x}} with hS'
@@ -762,7 +762,7 @@ private theorem exists_tensorPower_section [IsAbelianVariety k A] (M : A.left.Mo
   refine ((Stacks.Ample.nonvanishingLocus_congr e' _).trans
     (nonvanishingLocus_tensorTop _ _ _ _)).trans ?_
   exact congrArg₂ (· ∩ ·) ((nonvanishingLocus_tensorTop _ _ _ _).trans
-    (congrArg₂ (· ∩ ·) (nonvanishingLocus_pullbackGlobalSection _ _ _)
+    (congrArg₂ (fun a b : Set X => a ∩ b) (nonvanishingLocus_pullbackGlobalSection _ _ _)
       (nonvanishingLocus_pullbackGlobalSection _ _ _)))
     (nonvanishingLocus_pullbackGlobalSection _ _ _)
 

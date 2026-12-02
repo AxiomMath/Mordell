@@ -104,10 +104,8 @@ private theorem lmul_res {Y : Scheme.{u}} {V W : Y.Opens} (i : W ⟶ V) (A B : Y
     Stacks.SheafInternalHom.schemeMonoidalCategory
   refine (PresheafOfModules.naturality_apply (Stacks.SheafOfModules.tensorObjIso Y.presheaf
       (Stacks.SheafInternalHom.isSheaf_structureRingPresheaf Y) A B).inv.val i.op _).symm.trans ?_
-  exact congrArg _ (PresheafOfModules.naturality_apply
-    (Stacks.SheafOfModules.TensorSheafification.toSheafify Y.presheaf
-      (Stacks.SheafInternalHom.isSheaf_structureRingPresheaf Y) (A.val ⊗ B.val)) i.op
-    (a ⊗ₜ b)).symm
+  exact congrArg _ (Stacks.AlgebraicGeometry.GradedAlgebraTwist.tensorSectionsAt_naturality
+    Y.presheaf (Stacks.SheafInternalHom.isSheaf_structureRingPresheaf Y) A B i.op a b)
 
 private theorem lmul_smul_left {Y : Scheme.{u}} (V : Y.Opens) (A B : Y.Modules) (r : Γ(Y, V))
     (a : Γ(A, V)) (b : Γ(B, V)) :
@@ -118,9 +116,8 @@ private theorem lmul_smul_left {Y : Scheme.{u}} (V : Y.Opens) (A B : Y.Modules) 
       (Stacks.SheafInternalHom.isSheaf_structureRingPresheaf Y)
       A B).inv.val.app (op V)).hom.map_smul
       r _)
-  exact congrArg _ (((Stacks.SheafOfModules.TensorSheafification.toSheafify Y.presheaf
-      (Stacks.SheafInternalHom.isSheaf_structureRingPresheaf Y) (A.val ⊗ B.val)).app
-      (op V)).hom.map_smul r (a ⊗ₜ b))
+  exact congrArg _ (Stacks.AlgebraicGeometry.GradedAlgebraTwist.tensorSectionsAt_smul_left
+    Y.presheaf (Stacks.SheafInternalHom.isSheaf_structureRingPresheaf Y) (op V) A B r a b)
 
 private theorem lmul_smul_right {Y : Scheme.{u}} (V : Y.Opens) (A B : Y.Modules) (r : Γ(Y, V))
     (a : Γ(A, V)) (b : Γ(B, V)) :

@@ -297,7 +297,6 @@ private theorem exists_ord_genericCoord_add_eq_zero {Y : Scheme.{u}} [IsIntegral
       Y.ord (Stacks.Zeta.genericCoord Y L s₀ hs₀ (b i)) Z.genericPoint +
         orderOfVanishingMeromorphic Y L s₀ hs₀ Z = 0 := by
   classical
-  have hZ1 := PrimeDivisor.coheight_genericPoint Z
   set ξ := Z.genericPoint
   have hsp := (genericPoint_spec Y).specializes (Set.mem_univ ξ)
   set sp := L.presheaf.stalkSpecializes hsp
@@ -354,7 +353,7 @@ private theorem exists_ord_genericCoord_add_eq_zero {Y : Scheme.{u}} [IsIntegral
     exact hri.ne_zero this
   refine ⟨i, hρ0, ?_⟩
   rw [hord, ← Scheme.ord_mul hρ0 hc0, hρ i]
-  exact Stacks.Zeta.ord_algebraMap_isUnit hZ1 hri
+  exact Scheme.ord_algebraMap_eq_zero_of_isUnit hri
 
 /-- **The function-field basis of the sections of an invertible sheaf.** On a normal locally
 Noetherian integral scheme over `k`, let `L` be invertible of Weil divisor class `[D]`, with `D` a

@@ -225,7 +225,7 @@ private lemma exists_equiv_fin_degree_eq (n e : ℕ) :
     ∃ N : ℕ, Nonempty ({I : Fin (n + 1) →₀ ℕ // I.degree = e} ≃ Fin (N + 1)) := by
   have : Finite {I : Fin (n + 1) →₀ ℕ // I.degree = e} := by
     refine Set.Finite.to_subtype (s := {I : Fin (n + 1) →₀ ℕ | I.degree = e}) ?_
-    convert ((Finset.univ : Finset (Fin (n + 1))).finsuppAntidiag e).finite_toSet
+    convert ((Finset.univ : Finset (Fin (n + 1))).finsuppAntidiag e).finite_toSet using 1
     ext I; simp [Finset.mem_finsuppAntidiag, Finsupp.degree_eq_sum]
   obtain ⟨_ | N, ⟨τ⟩⟩ := Finite.exists_equiv_fin {I : Fin (n + 1) →₀ ℕ // I.degree = e}
   · exact (τ ⟨Finsupp.single 0 e, Finsupp.degree_single 0 e⟩).elim0
@@ -310,17 +310,17 @@ public theorem EmbeddingGroup.exists_le_height_of_not_mem_baseLocus {k : Type u}
   obtain ⟨m, ψ, N, φ, ⟨e₃⟩⟩ := exists_projectiveEmbedding_pullback_iso_tensorModules f L
   -- `α - ψ + φ` has class zero, so its height is bounded
   obtain ⟨C', hC'⟩ := EmbeddingGroup.exists_abs_height_le_of_embeddingClass_eq_zero
-    (γ := α - FreeAbelianGroup.of ⟨m, ψ⟩ + FreeAbelianGroup.of ⟨N, φ⟩) (by
+    (γ := α - FreeAddCommGroup.of ⟨m, ψ⟩ + FreeAddCommGroup.of ⟨N, φ⟩) (by
       rw [map_add, map_sub, hα, embeddingClass_apply_of_eq_picardClass,
         embeddingClass_apply_of_eq_picardClass,
         (X.picardClass_eq_iff _ _ _ inferInstance).2 ⟨e₃⟩, picardClass_tensorModules, hLc]
       have key : ∀ {G : Type (u + 1)} [AddCommGroup G] (a p : G), a - (a + p) + p = 0 := by
         intros; abel
       exact key _ _)
-  have hγ : ∀ p, EmbeddingGroup.height f (α - FreeAbelianGroup.of ⟨m, ψ⟩ +
-      FreeAbelianGroup.of ⟨N, φ⟩) p = EmbeddingGroup.height f α p - ψ.height p + φ.height p := by
+  have hγ : ∀ p, EmbeddingGroup.height f (α - FreeAddCommGroup.of ⟨m, ψ⟩ +
+      FreeAddCommGroup.of ⟨N, φ⟩) p = EmbeddingGroup.height f α p - ψ.height p + φ.height p := by
     intro p
-    simp [EmbeddingGroup.height, FreeAbelianGroup.lift_apply_of]
+    simp [EmbeddingGroup.height, FreeAddCommGroup.lift_apply_of]
   -- a basis of `H⁰(X, L)` and the constants of positivity off each basis section
   let ι : k →+* Γ(X, ⊤) := f.appTop.hom.comp (Scheme.ΓSpecIso (.of k)).inv.hom
   let : Module k Γ(L, ⊤) := Module.compHom Γ(L, ⊤) ι

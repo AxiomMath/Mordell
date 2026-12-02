@@ -29,7 +29,7 @@ The proof follows Conrad. Put `k = v_p(e) + 1` and `N = e k`, and write `p 𝓞 
 `ZMod q`, being free over an unramified extension `W` of `ZMod q` (a Hensel lift of the residue
 field) with basis `1, π, …, π ^ (e - 1)`; its trace is `e` times the trace of `W`, which does not
 vanish modulo `p ^ k` because `p ^ k ∤ e`. Lifting an element of nonzero trace to `x ∈ J ^ k`
-gives `Tr(x) ∉ q ℤ`, hence `𝔓 ^ N ∤ 𝔇_L` by `not_dvd_differentIdeal_of_intTrace_not_mem`.
+gives `Tr(x) ∉ q ℤ`, hence `𝔓 ^ N ∤ 𝔇_L` by `not_dvd_differentIdeal_of_intTrace_notMem`.
 
 ## References
 
@@ -249,8 +249,8 @@ private lemma free_and_exists_trace_ne_zero {p : ℕ} [hp : Fact p.Prime] {k e :
   have hcop : Nat.Coprime (p ^ k) t.val :=
     Nat.Coprime.pow_left k ((Nat.Prime.coprime_iff_not_dvd hp.out).2 hy)
   have := hcop.dvd_of_dvd_mul_right h0
-  rw [hk] at this
-  exact pow_succ_padicValNat_not_dvd he this
+  rw [hk, Nat.padicValNat_def] at this
+  exact pow_succ_multiplicity_not_dvd he this
 
 /-- `ZMod (p ^ k)` is a local ring. -/
 private lemma isLocalRing_zmod_prime_pow {p : ℕ} [hp : Fact p.Prime] {k : ℕ} (hk : k ≠ 0) :
@@ -386,7 +386,7 @@ private lemma free_and_exists_trace_ne_zero_quotient_pow (L : Type*) [Field L] [
   let : Algebra (ZMod p) (𝓞 L ⧸ 𝔓) :=
     ((Ideal.Quotient.lift _ _ hpF).comp (Int.quotientSpanNatEquivZMod p).symm.toRingHom).toAlgebra
   -- a uniformizer
-  obtain ⟨ϖ, hϖ, hϖ2⟩ := SetLike.exists_of_lt (by
+  obtain ⟨ϖ, hϖ, hϖ2⟩ := IsConcreteLE.exists_of_lt (by
     simpa using Ideal.pow_right_strictAnti 𝔓 h𝔓0 h𝔓max.ne_top (show 1 < 2 by norm_num) :
       𝔓 ^ 2 < 𝔓)
   have hsupϖ : Ideal.span {ϖ} ⊔ 𝔓 ^ (e * k) = 𝔓 := by
@@ -466,7 +466,7 @@ theorem count_normalizedFactors_differentIdeal_le (L : Type*) [Field L] [NumberF
     rw [Ideal.map_pow, hJ, mul_pow, ← pow_mul]
   suffices ∃ x ∈ J ^ k, Algebra.intTrace ℤ (𝓞 L) x ∉ Ideal.span {(p : ℤ)} ^ k by
     obtain ⟨x, hxQ, hx⟩ := this
-    exact not_dvd_differentIdeal_of_intTrace_not_mem ℤ (𝔓 ^ (e * k)) (J ^ k) hP x hxQ hx
+    exact not_dvd_differentIdeal_of_intTrace_notMem ℤ (𝔓 ^ (e * k)) (J ^ k) hP x hxQ hx
   -- reduction modulo `q = p ^ k`
   set q := p ^ k with hq_def
   have : NeZero q := ⟨pow_ne_zero _ hp.ne_zero⟩

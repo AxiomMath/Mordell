@@ -255,7 +255,7 @@ private lemma exists_open_forall_maximalIdeal_eq_span (k : Type u) [Field k] [Ch
     Algebra.exists_formallyUnramified_of_isUnramifiedAt (R := k[X]) (⊥ : Ideal Γ(C, U))
   have h0 : h ≠ 0 := fun h0 => hh (h0 ▸ (⊥ : Ideal Γ(C, U)).zero_mem)
   refine ⟨C.basicOpen h, ?_, ?_⟩
-  · rw [Set.nonempty_iff_ne_empty]
+  · rw [← Set.ne_empty_iff_nonempty]
     intro he
     apply h0
     rw [← basicOpen_eq_bot_iff]
@@ -325,7 +325,7 @@ public theorem finite_setOf_maximalIdeal_ne_span_sub (k : Type u) [Field k] [Cha
         (bijOn_rank_residueField_eq_one k f).injOn)
     rintro _ ⟨z, ⟨hz, g, hg, hbad⟩, rfl⟩ hzW
     exact (hW z hz hzW g hg).elim hbad
-  · convert Set.finite_empty
+  · convert Set.finite_empty using 1
     ext z
     simp only [Set.mem_ofPred_eq, Set.mem_empty_iff_false, iff_false]
     rintro ⟨hz, g, hg, -⟩

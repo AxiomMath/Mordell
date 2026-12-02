@@ -124,7 +124,8 @@ private lemma length_add_le (a b : MvPolynomial σ R) :
     length_eq_sum_of_subset (Finset.subset_union_left : a.support ⊆ a.support ∪ b.support),
     length_eq_sum_of_subset (Finset.subset_union_right : b.support ⊆ a.support ∪ b.support),
     ← Finset.sum_add_distrib]
-  exact Finset.sum_le_sum fun m _ => by rw [_root_.MvPolynomial.coeff_add]; exact norm_add_le _ _
+  exact Finset.sum_le_sum fun m _ => by
+    rw [AddMonoidAlgebra.coeff_add, Finsupp.add_apply]; exact norm_add_le _ _
 
 /-- `𝓛(a - b) ≤ 𝓛(a) + 𝓛(b)`. -/
 private lemma length_sub_le (a b : MvPolynomial σ R) :

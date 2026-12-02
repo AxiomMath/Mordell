@@ -472,7 +472,7 @@ private theorem finite_setOf_neronTateHeight_le {K : Type u} [Field K] [Algebra 
   let F := fieldOfDefinitionOfModel A φM hM
   obtain ⟨⟨h, hh, C₁, hC⟩, -⟩ :=
     Classical.epsilon_spec (exists_isNeronTateHeight_of_isAlgebraic A c)
-  obtain ⟨-, S, -, hS⟩ := AddGroup.fg_iff'.mp ‹AddGroup.FG Γ›
+  obtain ⟨S, hS⟩ := AddGroup.exists_of_isAddFG Γ
   -- the residue field of a point over the field of definition `ℚ(s)`
   let res (P : Over.mk (𝟙 (Spec (CommRingCat.of K))) ⟶ A) :
       IntermediateField (stageField i.unop) K :=

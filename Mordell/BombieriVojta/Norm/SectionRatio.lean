@@ -101,7 +101,7 @@ public noncomputable def vojtaSectionRatio {S X : Scheme.{u}} [IsIntegral X] {n 
     Stacks.AlgebraicGeometry.ProjInvertibleLocus.ratioSection (𝒜 m) (p := MvPolynomial.X 0)
       (q := 1) (e := 0) (d := 1) (n := -(d : ℤ)) (c := -(d : ℤ))
       ((MvPolynomial.mem_homogeneousSubmodule _ _).2 (MvPolynomial.isHomogeneous_X _ _))
-      (SetLike.one_mem_graded _) (by simp) (W := D₀ m) (by rw [mul_one]; exact le_rfl)
+      (SetLike.one_mem_graded _) (by simp) (W := D₀ m) (by rw [mul_one])
   -- `y₀^{-d}` restricted to `U`, as a global section of `ι^* φ^* 𝒪(-d)`
   let yinv : Γ((Scheme.Modules.pullback ι).obj M, ⊤) :=
     ((Scheme.Modules.pullback ι).obj M).presheaf.map

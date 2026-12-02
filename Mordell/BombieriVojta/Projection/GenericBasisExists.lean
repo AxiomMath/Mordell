@@ -342,7 +342,7 @@ private theorem IsGood.exists_succ {m : ℕ} {ℓ : ℕ → K} (h : IsGood V W m
       rw [hZ, Set.image_eq_empty]
       ext Q
       simp [h0]
-    · exact ((hzero _ (h.mem 0 h0) (h.ne_zero h0)).subset fun Q hQ => hQ.2).image _
+    · exact Set.Finite.image W ((hzero _ (h.mem 0 h0) (h.ne_zero h0)).subset fun _ hQ => hQ.2)
   have hZp : ∀ S ∈ Z, ¬ V ≤ S := by
     rintro _ ⟨Q, _, rfl⟩
     exact hbpf Q
@@ -489,7 +489,6 @@ private theorem ord_genericCoord_add_eq_zero {X : Scheme.{u}} [IsIntegral X]
     (t : Γ(L, ⊤)) (ht : Z.genericPoint ∈ Stacks.NonvanishingOpen.nonvanishingOpen X L t) :
     X.ord (Stacks.Zeta.genericCoord X L s hs t) Z.genericPoint +
       orderOfVanishingMeromorphic X L s hs Z = 0 := by
-  have hx1 := PrimeDivisor.coheight_genericPoint Z
   have hgen := (Stacks.SectionProduct.mem_nonvanishingLocus_iff_generates L t
     Z.genericPoint).1 ht
   have ha0 := genericCoord_ne_zero L s hs ht
@@ -500,7 +499,7 @@ private theorem ord_genericCoord_add_eq_zero {X : Scheme.{u}} [IsIntegral X]
   obtain ⟨ϖ, hϖ⟩ := IsDiscreteValuationRing.exists_irreducible (X.presheaf.stalk Z.genericPoint)
   have hπ0 : algebraMap (X.presheaf.stalk Z.genericPoint) X.functionField ϖ ≠ 0 := by
     simpa using hϖ.ne_zero
-  have hπ1 := Stacks.BombieriStepanov.ord_algebraMap_irreducible hx1 hϖ
+  have hπ1 := Scheme.ord_algebraMap_irreducible hϖ
   set πK := algebraMap (X.presheaf.stalk Z.genericPoint) X.functionField ϖ with hπK
   set a := Stacks.Zeta.genericCoord X L s hs t with ha
   set b := a * πK⁻¹ with hb
@@ -908,8 +907,8 @@ private theorem adjoin_divSubmodule_eq_top (D : Stacks.Zeta.ClosedPoint C →₀
   refine IntermediateField.subset_adjoin _ _ ⟨_, hmem (t j), ?_⟩
   change (h⁻¹ * Stacks.Zeta.genericCoord C L s hs (t i))⁻¹ *
     (h⁻¹ * Stacks.Zeta.genericCoord C L s hs (t j)) = _
-  rw [← hratio j]
-  field_simp
+  rw [← div_eq_inv_mul, mul_div_mul_left _ _ (inv_ne_zero hh)]
+  exact (eq_div_of_mul_eq hρi (hratio j)).symm
 
 omit [GeometricallyIntegral f] in
 /-- A nonzero section vanishes at finitely many closed points. -/

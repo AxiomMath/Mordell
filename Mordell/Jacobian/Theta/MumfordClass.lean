@@ -50,6 +50,13 @@ The Picard groups are written additively.
 * [H] Sec. 3, proof of Mumford's inequality.
 -/
 
+/- The `AddCommGroup` instance of a scheme's Picard group needs `HasWeakSheafify` and
+`WEqualsLocallyBijective` on its site of opens; without these shortcuts, instance search rebuilds
+them through Mathlib's plus construction at every use. -/
+attribute [local instance high]
+  CategoryTheory.GrothendieckTopology.hasSheafify_addCommGrpCat_diagonal
+  CategoryTheory.GrothendieckTopology.wEqualsLocallyBijective_addCommGrpCat_diagonal
+
 @[expose] public section
 
 open CategoryTheory CategoryTheory.Limits AlgebraicGeometry MonoidalCategory
@@ -493,7 +500,7 @@ end Fibres
 /-- The ideal sheaf of a prime divisor with support `S` is the vanishing ideal of the
 closure of `S`. -/
 private lemma idealSheaf_eq_vanishingIdeal_closure {Y : Scheme.{u}}
-    (Z : Stacks.Divisors.PrimeDivisor Y) {S : Set Y} (hZ : Z.support = S) :
+    (Z : AlgebraicGeometry.PrimeDivisor Y) {S : Set Y} (hZ : Z.support = S) :
     Z.idealSheaf = Scheme.IdealSheafData.vanishingIdeal ⟨closure S, isClosed_closure⟩ := by
   have : IsIntegral Z.idealSheaf.subscheme := Z.integral
   have hc : IsClosed S := hZ ▸ Z.idealSheaf.support.isClosed

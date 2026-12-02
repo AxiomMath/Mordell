@@ -69,10 +69,10 @@ private theorem exists_height_eq_embeddingClass_eq_segreProduct_comp (g : X ⟶ 
     (φ : ProjectiveEmbedding fY n) :
     ∃ Φ : ProjectiveEmbedding fX (n * m + n + m),
       (∀ p, Φ.height p = φ.height ⟨p.1 ≫ g, by rw [Category.assoc, hg, p.2]⟩ + ι.height p) ∧
-      embeddingClass fX (FreeAbelianGroup.of ⟨_, Φ⟩) =
+      embeddingClass fX (FreeAddCommGroup.of ⟨_, Φ⟩) =
         Stacks.SheafOfModules.pullbackPicardHom g
-            (embeddingClass fY (FreeAbelianGroup.of ⟨_, φ⟩)) +
-          embeddingClass fX (FreeAbelianGroup.of ⟨_, ι⟩) := by
+            (embeddingClass fY (FreeAddCommGroup.of ⟨_, φ⟩)) +
+          embeddingClass fX (FreeAddCommGroup.of ⟨_, ι⟩) := by
   have h : (g ≫ φ.hom) ≫ projectiveSpaceOver n (Spec (.of k)) ↘ Spec (.of k) =
       ι.hom ≫ projectiveSpaceOver m (Spec (.of k)) ↘ Spec (.of k) := by
     rw [Category.assoc, φ.hom_over, hg, ι.hom_over]
@@ -118,19 +118,19 @@ private theorem exists_addMonoidHom_height_eq_embeddingClass_eq (g : X ⟶ Y) (h
   choose Φ hΦh hΦc using fun e : Σ n, ProjectiveEmbedding fY n =>
     exists_height_eq_embeddingClass_eq_segreProduct_comp g hg ι e.2
   let T : EmbeddingGroup fY →+ EmbeddingGroup fX :=
-    FreeAbelianGroup.lift fun e => FreeAbelianGroup.of ⟨_, Φ e⟩ - FreeAbelianGroup.of ⟨_, ι⟩
+    FreeAddCommGroup.lift fun e => FreeAddCommGroup.of ⟨_, Φ e⟩ - FreeAddCommGroup.of ⟨_, ι⟩
   refine ⟨T, fun δ x => ?_, fun δ => ?_⟩
   · let ev : ({p : Spec (.of k) ⟶ X // p ≫ fX = 𝟙 _} → ℝ) →+ ℝ := Pi.evalAddMonoidHom _ x
     let ev' : ({p : Spec (.of k) ⟶ Y // p ≫ fY = 𝟙 _} → ℝ) →+ ℝ :=
       Pi.evalAddMonoidHom _ ⟨x.1 ≫ g, by rw [Category.assoc, hg, x.2]⟩
-    refine DFunLike.congr_fun (FreeAbelianGroup.lift_ext
+    refine DFunLike.congr_fun (FreeAddCommGroup.lift_ext
       (ev.comp ((EmbeddingGroup.height fX).comp T))
       (ev'.comp (EmbeddingGroup.height fY)) fun e => ?_) δ
     simp [ev, ev', T, EmbeddingGroup.height, hΦh]
-  · refine DFunLike.congr_fun (FreeAbelianGroup.lift_ext ((embeddingClass fX).comp T)
+  · refine DFunLike.congr_fun (FreeAddCommGroup.lift_ext ((embeddingClass fX).comp T)
       ((Stacks.SheafOfModules.pullbackPicardHom g).comp (embeddingClass fY))
       fun e => ?_) δ
-    simp only [AddMonoidHom.comp_apply, T, FreeAbelianGroup.lift_apply_of]
+    simp only [AddMonoidHom.comp_apply, T, FreeAddCommGroup.lift_apply_of]
     rw [map_sub, hΦc]
     exact add_sub_cancel_right _ _
 
